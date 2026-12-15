@@ -1,11 +1,12 @@
 # Deploy: Google Play CI/CD
 
-Status: developer account ready; next is creating the app in Play Console
-and the first manual upload (see "Blocking manual steps").
+Status: MDocuments is registered in Play Console. Build 7 was uploaded by
+hand, and GitHub Actions uploaded build 8 as an internal testing draft.
 
 ## Decisions already made
 
-- Planned versioning: conventional commits → semver (fix→patch, feat→minor, `BREAKING CHANGE`→major). Today the release version is bumped in a pull request.
+- The visible version comes from `pubspec.yaml`. GitHub Actions assigns the
+  Android build number for Play uploads.
 - Release track: closed testing first. Personal developer accounts created
   after November 2023 must run a closed test (at least 12 testers for 14 days
   in a row) before Play grants production access; until then CI uploads to
@@ -59,14 +60,15 @@ and the first manual upload (see "Blocking manual steps").
   certificate's SHA-256 matches the upload keystore's — it's genuinely
   signed with the upload key, not the debug one.
 
-## Blocking manual steps (cannot be automated)
+## Initial Play Console setup
 
 1. Finish Google Play developer account verification.
 2. Create the app in [Play Console](https://play.google.com/console): name, package name, store listing (use `metadata/listing.md` + `metadata/screenshots/phone/` + `metadata/feature_graphic.png`), content rating, privacy policy URL (see above), data safety form (use `DATA_SAFETY.md`).
 3. Optional: tablet screenshots (not captured — no tablet/emulator on hand this session).
 4. Build and upload the **first** release manually through the Play Console UI. Build it with the `Release (Android)` workflow, track `none`, and download the `.aab` from the run's artifacts (or locally: `flutter build appbundle --release`). The Play Developer API cannot create a new app or do this first upload — only update an app that already has at least one release.
 5. In Google Cloud Console: enable the **Google Play Android Developer API**, create a service account, download its JSON key.
-6. In Play Console → Users and permissions: invite that service account, grant it release permissions (production + testing tracks) scoped to this app.
+6. In Play Console → Users and permissions: invite that service account and
+   grant it testing-track release permissions for MDocuments.
 
 ## GitHub repo secrets to add (Settings → Secrets and variables → Actions)
 
@@ -80,20 +82,20 @@ and the first manual upload (see "Blocking manual steps").
 
 ## CI/CD
 
-`.github/workflows/release.yml` (`Release (Android)`), started by hand from
-the Actions tab:
+`.github/workflows/release.yml` (`Release (Android)`) runs automatically
+after successful push CI on `main`. It builds the checked commit and
+releases it to the `alpha` closed testing track as `completed`. Promote a
+tested bundle to production manually in Play Console.
 
-1. For Play uploads, requires `main` and a successful CI run for the same
-   commit. Fails early if a required signing or Play secret is missing.
-2. Builds the signed App Bundle (Flutter 3.47.5, Java 17, the Rust DjVu
-   decoder for every Android ABI), checks the signature, removes the key
-   files from the runner and keeps the `.aab` as a 30-day artifact.
-3. With a track other than `none`, uploads it to Play through
-   `r0adkll/upload-google-play` (`alpha` = closed testing).
+Run the workflow manually from the Actions tab to build an artifact
+(`track=none`) or choose a Play track and release status. Manual Play
+uploads also require successful CI for the selected commit on `main`.
+Both entry points build and verify a signed AAB and keep it as a 30-day
+artifact.
 
-The version comes from `pubspec.yaml`. Before uploading a new bundle, run
-`make bump-version` on a working branch, merge the version bump through a
-pull request, and wait for CI on `main`. Play rejects a version code it has seen.
-
-Still to do once releases are routine: run it automatically on `main`
-with conventional-commit versioning (semantic-release), as decided above.
+Play uploads use the version name from `pubspec.yaml` and set
+`versionCode` to the release workflow run number plus 5. Run 3 uploaded
+build 8, so this continues from the highest code already in Play. Every
+new workflow run has a new number. A rerun keeps its original number,
+so start a new run if Google Play already accepted that build number.
+Build-only runs use the version in `pubspec.yaml`.
