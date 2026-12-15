@@ -4,9 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Reading position for formats with no addressable page numbers, stored as a
 /// fraction (0..1) of the scrollable extent.
 ///
-/// Kept apart from [ReadingProgressRepository] rather than folded into it so
-/// page-based progress (PDF) and offset-based progress (DOCX) never share a
-/// key or a value type.
+/// Uses a dedicated key prefix for scroll fractions, which are stored as
+/// doubles. Paginated viewers store their page numbers separately.
 class ReadingOffsetRepository extends PrimitiveDocumentStore<double> {
   const ReadingOffsetRepository();
 

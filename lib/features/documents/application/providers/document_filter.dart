@@ -11,6 +11,7 @@ class DocumentFilter {
     DocumentType.pdf,
     DocumentType.docx,
     DocumentType.djvu,
+    DocumentType.markdown,
   ];
 
   final Set<DocumentType> types;

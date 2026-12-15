@@ -2,23 +2,32 @@ enum DocumentType {
   pdf,
   docx,
   djvu,
+  markdown,
   other;
 
   String get label => switch (this) {
     DocumentType.pdf => 'PDF',
     DocumentType.docx => 'DOCX',
     DocumentType.djvu => 'DjVu',
+    DocumentType.markdown => 'Markdown',
     DocumentType.other => 'Other',
   };
 }
 
+const _documentTypesByExtension = {
+  'pdf': DocumentType.pdf,
+  'docx': DocumentType.docx,
+  'djvu': DocumentType.djvu,
+  'md': DocumentType.markdown,
+  'markdown': DocumentType.markdown,
+};
+
+final supportedDocumentExtensions = List<String>.unmodifiable(
+  _documentTypesByExtension.keys,
+);
+
 DocumentType documentTypeFromExtension(String extension) =>
-    switch (extension.toLowerCase()) {
-      'pdf' => DocumentType.pdf,
-      'docx' => DocumentType.docx,
-      'djvu' => DocumentType.djvu,
-      _ => DocumentType.other,
-    };
+    _documentTypesByExtension[extension.toLowerCase()] ?? DocumentType.other;
 
 class DocumentFile {
   const DocumentFile({

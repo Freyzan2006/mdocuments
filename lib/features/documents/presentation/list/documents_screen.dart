@@ -125,7 +125,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
             label: l10n.homeQuickActionImport,
             semanticsLabel: l10n.importDocument,
             extended: !scrolled,
-            onPressed: () => DocumentCommands.importDocument(ref),
+            onPressed: () => DocumentCommands.importDocument(context, ref),
           ),
         ),
       ],

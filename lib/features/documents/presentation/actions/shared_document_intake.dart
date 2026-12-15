@@ -13,7 +13,6 @@ import '../viewer/document_viewer_screen.dart';
 
 abstract final class SharedDocumentIntake {
   static bool _handling = false;
-  static String? _lastHandledPath;
 
   static Future<bool> checkInitial(
     BuildContext context,
@@ -55,11 +54,10 @@ abstract final class SharedDocumentIntake {
       )) {
         continue;
       }
-      if (_handling || item.path == _lastHandledPath) continue;
+      if (_handling) continue;
       if (!context.mounted) return false;
 
       _handling = true;
-      _lastHandledPath = item.path;
       onOpening?.call(p.basename(item.path));
       try {
         final file = await ref

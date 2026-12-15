@@ -8,17 +8,23 @@ import 'contract/document_viewer.dart';
 import 'contract/document_viewer_controller.dart';
 import 'converted/converted_pdf_document_viewer.dart';
 import 'djvu/djvu_document_viewer.dart';
+import 'markdown/markdown_document_viewer.dart';
 import 'pdf/pdf_document_viewer.dart';
 
 abstract final class DocumentViewerFactory {
   static bool supports(DocumentType type) => switch (type) {
-    DocumentType.pdf || DocumentType.docx || DocumentType.djvu => true,
+    DocumentType.pdf ||
+    DocumentType.docx ||
+    DocumentType.djvu ||
+    DocumentType.markdown => true,
     DocumentType.other => false,
   };
 
-  static DocumentViewer build({
+  static Widget build({
     required DocumentFile file,
     required int initialPageNumber,
+    required double initialReadingFraction,
+    required ValueChanged<double> onReadingFractionChanged,
     required ValueListenable<List<DocumentHighlight>> highlights,
     required ValueChanged<int?> onPageChanged,
     required ValueChanged<DocumentViewerController> onReady,
@@ -67,6 +73,15 @@ abstract final class DocumentViewerFactory {
       passwordProvider: passwordProvider,
       buildContextMenu: buildContextMenu,
       buildMagnifier: buildMagnifier,
+      buildErrorBanner: buildErrorBanner,
+      buildLoadingBanner: buildLoadingBanner,
+    ),
+    DocumentType.markdown => MarkdownDocumentViewer(
+      file: file,
+      initialReadingFraction: initialReadingFraction,
+      onReadingFractionChanged: onReadingFractionChanged,
+      onReady: onReady,
+      onBackgroundTap: onBackgroundTap,
       buildErrorBanner: buildErrorBanner,
       buildLoadingBanner: buildLoadingBanner,
     ),

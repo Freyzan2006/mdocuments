@@ -1,9 +1,14 @@
-import 'package:flutter/widgets.dart';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/repositories/reading_offset_repository.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_bottom_bar.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -55,5 +60,84 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Markdown renders and restores scroll progress after reopening', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final dir = Directory.systemTemp.createTempSync('markdown_viewer_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final markdown = File('${dir.path}/notes.md')
+      ..writeAsStringSync(
+        [
+          '# Markdown heading',
+          '',
+          ...List.generate(100, (index) => 'Paragraph ${index + 1}\n'),
+        ].join('\n'),
+      );
+    final file = DocumentFile(
+      path: markdown.path,
+      name: 'notes.md',
+      type: DocumentType.markdown,
+      sizeBytes: markdown.lengthSync(),
+      modifiedAt: DateTime(2026),
+    );
+    final open = ValueNotifier(true);
+    addTearDown(open.dispose);
+
+    Future<void> loadMarkdown() async {
+      await tester.runAsync(() async {
+        final builder = find.byType(FutureBuilder<String>);
+        await tester.pump();
+        await tester.pump();
+        await tester.widget<FutureBuilder<String>>(builder).future;
+      });
+      await tester.pumpAndSettle();
+    }
+
+    await tester.runAsync(
+      () => pumpTestApp(
+        tester,
+        ValueListenableBuilder(
+          valueListenable: open,
+          builder: (_, isOpen, _) =>
+              isOpen ? DocumentViewerScreen(file: file) : const SizedBox(),
+        ),
+        wrapApp: (app) => ProviderScope(child: app),
+      ),
+    );
+    await loadMarkdown();
+
+    final body = find.byType(MarkdownBody);
+    expect(find.text('Markdown heading', findRichText: true), findsOneWidget);
+    expect(find.byType(SelectionArea), findsOneWidget);
+    expect(find.byType(DocumentPageScrubber), findsNothing);
+
+    final scrollable = find.ancestor(
+      of: body,
+      matching: find.byType(Scrollable),
+    );
+    await tester.drag(scrollable, const Offset(0, -340));
+    await tester.pumpAndSettle();
+    final position = tester.state<ScrollableState>(scrollable).position;
+    final fraction = position.pixels / position.maxScrollExtent;
+    expect(fraction, greaterThan(0));
+
+    open.value = false;
+    await tester.pumpAndSettle();
+    expect(
+      await const ReadingOffsetRepository().load(file.path),
+      closeTo(fraction, 0.001),
+    );
+
+    open.value = true;
+    await tester.runAsync(tester.pump);
+    await loadMarkdown();
+    final restored = tester.state<ScrollableState>(scrollable).position;
+    expect(
+      restored.pixels / restored.maxScrollExtent,
+      closeTo(fraction, 0.001),
+    );
   });
 }

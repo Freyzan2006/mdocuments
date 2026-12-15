@@ -9,8 +9,6 @@ import '../models/document_file.dart';
 class DocumentsRepository extends DirectoryFileStore {
   const DocumentsRepository();
 
-  static const _allowedExtensions = {'pdf', 'docx', 'djvu'};
-
   @override
   String get directoryName => 'documents';
 
@@ -22,22 +20,10 @@ class DocumentsRepository extends DirectoryFileStore {
     for (final entry in entries) {
       if (entry is! File) continue;
 
-      final extension = p
-          .extension(entry.path)
-          .replaceFirst('.', '')
-          .toLowerCase();
-      if (!_allowedExtensions.contains(extension)) continue;
+      final type = _typeOf(entry);
+      if (type == DocumentType.other) continue;
 
-      final stat = await entry.stat();
-      files.add(
-        DocumentFile(
-          path: entry.path,
-          name: p.basename(entry.path),
-          type: documentTypeFromExtension(extension),
-          sizeBytes: stat.size,
-          modifiedAt: stat.modified,
-        ),
-      );
+      files.add(await _describe(entry, type));
     }
 
     files.sort((a, b) => b.modifiedAt.compareTo(a.modifiedAt));
@@ -72,18 +58,20 @@ class DocumentsRepository extends DirectoryFileStore {
     if (consumeSource && !p.equals(source.path, document.path)) {
       await _deleteIfTemporary(source);
     }
-    return _describe(document);
+    return _describe(document, _typeOf(document));
   }
 
   Future<void> delete(String path) => File(path).delete();
 
-  static Future<DocumentFile> _describe(File file) async {
+  static DocumentType _typeOf(File file) =>
+      documentTypeFromExtension(p.extension(file.path).replaceFirst('.', ''));
+
+  static Future<DocumentFile> _describe(File file, DocumentType type) async {
     final stat = await file.stat();
-    final extension = p.extension(file.path).replaceFirst('.', '');
     return DocumentFile(
       path: file.path,
       name: p.basename(file.path),
-      type: documentTypeFromExtension(extension.toLowerCase()),
+      type: type,
       sizeBytes: stat.size,
       modifiedAt: stat.modified,
     );

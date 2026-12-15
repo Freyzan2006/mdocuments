@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -10,8 +12,10 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/presentation/actions/shared_document_intake.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
+import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
@@ -118,5 +122,60 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(DocumentViewerScreen), findsOneWidget);
+  });
+
+  testWidgets('sharing the same document again opens the viewer again', (
+    tester,
+  ) async {
+    final media = StreamController<List<SharedMediaFile>>();
+    final previousIntent = ReceiveSharingIntent.instance;
+    ReceiveSharingIntent.setMockValues(
+      initialMedia: [],
+      mediaStream: media.stream,
+    );
+    addTearDown(() => ReceiveSharingIntent.instance = previousIntent);
+
+    late BuildContext routeContext;
+    late WidgetRef routeRef;
+    await pumpTestApp(
+      tester,
+      Consumer(
+        builder: (context, ref, _) {
+          routeContext = context;
+          routeRef = ref;
+          return const SizedBox();
+        },
+      ),
+      wrapApp: (app) => ProviderScope(
+        overrides: [
+          documentsProvider.overrideWith(_ImportingDocumentsNotifier.new),
+          docxPdfProjectionProvider.overrideWithValue(_FailingProjection()),
+        ],
+        child: app,
+      ),
+    );
+    final subscription = SharedDocumentIntake.listen(routeContext, routeRef);
+    addTearDown(() async {
+      await subscription.cancel();
+      await media.close();
+    });
+
+    final shared = [
+      SharedMediaFile(path: '/cache/picked.docx', type: SharedMediaType.file),
+    ];
+    media.add(shared);
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentViewerScreen), findsOneWidget);
+
+    Navigator.of(routeContext).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentViewerScreen), findsNothing);
+
+    media.add(shared);
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentViewerScreen), findsOneWidget);
+
+    Navigator.of(routeContext).pop();
+    await tester.pumpAndSettle();
   });
 }

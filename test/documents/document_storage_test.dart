@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:reader_documents/core/storage/document_keys.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
+import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
 import 'package:reader_documents/features/documents/data/repositories/documents_repository.dart';
@@ -109,6 +110,26 @@ void main() {
 
   group('DocumentsRepository.import', () {
     const repository = DocumentsRepository();
+
+    test('lists imported .md and .markdown files as Markdown', () async {
+      for (final name in ['Notes.MD', 'Guide.markdown']) {
+        final source = await write(p.join(root.path, 'in', name), '# Heading');
+        final file = await repository.import(source.path);
+
+        expect(file.type, DocumentType.markdown);
+        expect(await File(file.path).readAsString(), '# Heading');
+      }
+
+      final files = await repository.list();
+      expect(
+        files.map((file) => file.name),
+        unorderedEquals(['Notes.MD', 'Guide.markdown']),
+      );
+      expect(
+        files.map((file) => file.type),
+        everyElement(DocumentType.markdown),
+      );
+    });
 
     test('returns the existing document for the same name and bytes', () async {
       final first = await repository.import(
