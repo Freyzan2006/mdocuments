@@ -5,12 +5,12 @@ and the first manual upload (see "Blocking manual steps").
 
 ## Decisions already made
 
-- Versioning: conventional commits → semver (fix→patch, feat→minor, `BREAKING CHANGE`→major), auto-bumped in `pubspec.yaml` on every merge to `main`.
+- Planned versioning: conventional commits → semver (fix→patch, feat→minor, `BREAKING CHANGE`→major). Today the release version is bumped in a pull request.
 - Release track: closed testing first. Personal developer accounts created
   after November 2023 must run a closed test (at least 12 testers for 14 days
   in a row) before Play grants production access; until then CI uploads to
   the `alpha` (closed testing) track.
-- `main` is always the latest released version — no long-lived release branch.
+- Release builds come from `main`. There is no long-lived release branch.
 
 ## Already done
 
@@ -77,23 +77,23 @@ and the first manual upload (see "Blocking manual steps").
 | `ANDROID_KEY_ALIAS` | `upload` |
 | `ANDROID_KEY_PASSWORD` | same as `ANDROID_KEYSTORE_PASSWORD` (keystore and key password were generated identical) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | full contents of the service account JSON key from step 5 |
-| `GH_TOKEN` (only if `main` has branch protection) | a PAT with `contents: write`, since the default `GITHUB_TOKEN` may not be able to push the version-bump commit/tag |
 
 ## CI/CD
 
 `.github/workflows/release.yml` (`Release (Android)`), started by hand from
 the Actions tab:
 
-1. Fails early if a signing secret (or, when uploading, the Play secret) is
-   missing.
+1. For Play uploads, requires `main` and a successful CI run for the same
+   commit. Fails early if a required signing or Play secret is missing.
 2. Builds the signed App Bundle (Flutter 3.47.5, Java 17, the Rust DjVu
    decoder for every Android ABI), checks the signature, removes the key
    files from the runner and keeps the `.aab` as a 30-day artifact.
 3. With a track other than `none`, uploads it to Play through
    `r0adkll/upload-google-play` (`alpha` = closed testing).
 
-The version is whatever `pubspec.yaml` says; bump it first
-(`make bump-version`) — Play rejects a version code it has seen.
+The version comes from `pubspec.yaml`. Before uploading a new bundle, run
+`make bump-version` on a working branch, merge the version bump through a
+pull request, and wait for CI on `main`. Play rejects a version code it has seen.
 
 Still to do once releases are routine: run it automatically on `main`
 with conventional-commit versioning (semantic-release), as decided above.

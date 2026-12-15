@@ -8,7 +8,8 @@ name: Release (Android)
 #   first upload of a new app only through the Play Console UI.
 # - any other track: also upload to that Play track. Works once the app
 #   exists in Play Console, has had its first manual upload, and the
-#   service account has release rights for it (see DEPLOY.md).
+#   service account has release rights for it (see DEPLOY.md). Publishing
+#   requires a successful CI run for the selected commit on main.
 #
 # The version comes from pubspec.yaml (`version: name+code`); Play rejects a
 # version code it has already seen, so bump it before each upload
@@ -36,6 +37,7 @@ on:
           - draft
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -50,6 +52,24 @@ jobs:
       PACKAGE_NAME: uz.freyzan.mdocumentsmanager
       AAB_PATH: build/app/outputs/bundle/release/app-release.aab
     steps:
+      - name: Require successful CI on main
+        if: inputs.track != 'none'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" != 'refs/heads/main' ]]; then
+            echo "::error::Google Play uploads must run from main."
+            exit 1
+          fi
+
+          passed=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f branch=main -f head_sha="$GITHUB_SHA" -f status=success \
+            --jq 'any(.workflow_runs[]; .event == "push" or .event == "workflow_dispatch")')
+          if [[ "$passed" != 'true' ]]; then
+            echo "::error::CI must pass on main for $GITHUB_SHA before uploading to Google Play."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - name: Check signing secrets

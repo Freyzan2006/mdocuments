@@ -85,7 +85,7 @@ bump-version: ## Bump patch version in pubspec.yaml and commit it (VERSION=x.y.z
 	fi; \
 	code=$$((code + 1)); \
 	sed -i -E "s/^version: .*/version: $$base+$$code/" pubspec.yaml; \
-	git add pubspec.yaml && git commit -m "chore(release): $$base [skip ci]"; \
+	git add pubspec.yaml && git commit -m "chore(release): $$base"; \
 	echo "Version bumped to $$base+$$code"
 
 release-install: ## Build release APK and install it on the phone (keeps app data)
