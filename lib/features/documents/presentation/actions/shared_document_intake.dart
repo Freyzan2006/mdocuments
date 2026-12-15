@@ -8,7 +8,6 @@ import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
 import '../../application/documents_providers.dart';
 import '../../data/models/document_file.dart';
-import '../viewer/document_viewer_factory.dart';
 import '../viewer/document_viewer_screen.dart';
 
 abstract final class SharedDocumentIntake {
@@ -48,12 +47,7 @@ abstract final class SharedDocumentIntake {
     ValueChanged<String>? onOpening,
   }) async {
     for (final item in media) {
-      final extension = p.extension(item.path).replaceFirst('.', '');
-      if (!DocumentViewerFactory.supports(
-        documentTypeFromExtension(extension),
-      )) {
-        continue;
-      }
+      if (!DocumentType.fromPath(item.path).isSupported) continue;
       if (_handling) continue;
       if (!context.mounted) return false;
 

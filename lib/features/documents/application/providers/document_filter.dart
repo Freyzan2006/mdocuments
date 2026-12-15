@@ -7,13 +7,6 @@ class DocumentFilter {
     this.tags = const {},
   ]);
 
-  static const selectable = [
-    DocumentType.pdf,
-    DocumentType.docx,
-    DocumentType.djvu,
-    DocumentType.markdown,
-  ];
-
   final Set<DocumentType> types;
   final String query;
   final Set<String> tags;

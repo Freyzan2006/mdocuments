@@ -158,7 +158,7 @@ class _FavoritesFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final types = [
-      for (final type in DocumentFilter.selectable)
+      for (final type in DocumentType.supported)
         if ((stats.countByType[type] ?? 0) > 0) type,
     ];
 

@@ -12,14 +12,6 @@ import 'markdown/markdown_document_viewer.dart';
 import 'pdf/pdf_document_viewer.dart';
 
 abstract final class DocumentViewerFactory {
-  static bool supports(DocumentType type) => switch (type) {
-    DocumentType.pdf ||
-    DocumentType.docx ||
-    DocumentType.djvu ||
-    DocumentType.markdown => true,
-    DocumentType.other => false,
-  };
-
   static Widget build({
     required DocumentFile file,
     required int initialPageNumber,

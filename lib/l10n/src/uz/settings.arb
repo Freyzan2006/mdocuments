@@ -29,7 +29,7 @@
   "aboutFreeTitle": "Butunlay bepul",
   "aboutFreeBody": "Barcha imkoniyatlar darhol ochiq — obunalar va pullik versiyalarsiz.",
   "aboutFormatsTitle": "Barcha formatlar bitta ilovada",
-  "aboutFormatsBody": "PDF va DOCX bitta joyda. Vaqt o'tishi bilan formatlar ko'payadi.",
+  "aboutFormatsBody": "Qo‘llab-quvvatlanadigan formatlar — {formats}.",
   "aboutPerformanceTitle": "Tez ishlash",
   "aboutPerformanceBody": "Biz uchun tezlik muhim: hujjatni ochishdan sahifani aylantirishgacha ilovani tezroq va silliqroq qilishga intilamiz.",
   "aboutVersion": "Versiya",

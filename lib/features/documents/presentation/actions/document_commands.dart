@@ -2,7 +2,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 import 'package:reader_documents/core/navigation/app_nav_tab.dart';
 import 'package:reader_documents/core/navigation/navigation_providers.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -11,7 +10,6 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../../application/documents_providers.dart';
 import '../../data/models/document_file.dart';
 import '../favorites/favorites_screen.dart';
-import '../viewer/document_viewer_factory.dart';
 import '../viewer/document_viewer_screen.dart';
 
 abstract final class DocumentCommands {
@@ -62,14 +60,11 @@ abstract final class DocumentCommands {
     final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     final file = await FilePicker.pickFile(
       type: isAndroid ? FileType.any : FileType.custom,
-      allowedExtensions: isAndroid ? null : supportedDocumentExtensions,
+      allowedExtensions: isAndroid ? null : DocumentType.supportedExtensions,
     );
     final path = file?.path;
     if (path == null || !context.mounted) return null;
-    final type = documentTypeFromExtension(
-      p.extension(path).replaceFirst('.', ''),
-    );
-    if (type == DocumentType.other) {
+    if (!DocumentType.fromPath(path).isSupported) {
       AppToast.show(
         context: context,
         title: Text(AppLocalizations.of(context)!.unsupportedDocumentFormat),
@@ -100,7 +95,7 @@ abstract final class DocumentCommands {
     await ref.read(recentlyOpenedProvider.notifier).markOpened(file.path);
     if (!context.mounted) return;
 
-    if (!DocumentViewerFactory.supports(file.type)) {
+    if (!file.type.isSupported) {
       AppToast.show(
         context: context,
         title: Text(AppLocalizations.of(context)!.viewerComingSoon),

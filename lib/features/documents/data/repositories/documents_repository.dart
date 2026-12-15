@@ -20,8 +20,8 @@ class DocumentsRepository extends DirectoryFileStore {
     for (final entry in entries) {
       if (entry is! File) continue;
 
-      final type = _typeOf(entry);
-      if (type == DocumentType.other) continue;
+      final type = DocumentType.fromPath(entry.path);
+      if (!type.isSupported) continue;
 
       files.add(await _describe(entry, type));
     }
@@ -58,13 +58,10 @@ class DocumentsRepository extends DirectoryFileStore {
     if (consumeSource && !p.equals(source.path, document.path)) {
       await _deleteIfTemporary(source);
     }
-    return _describe(document, _typeOf(document));
+    return _describe(document, DocumentType.fromPath(document.path));
   }
 
   Future<void> delete(String path) => File(path).delete();
-
-  static DocumentType _typeOf(File file) =>
-      documentTypeFromExtension(p.extension(file.path).replaceFirst('.', ''));
 
   static Future<DocumentFile> _describe(File file, DocumentType type) async {
     final stat = await file.stat();

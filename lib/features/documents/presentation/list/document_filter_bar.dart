@@ -4,6 +4,7 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
+import '../../data/models/document_file.dart';
 
 class DocumentFilterBar extends ConsumerWidget {
   const DocumentFilterBar({
@@ -27,7 +28,7 @@ class DocumentFilterBar extends ConsumerWidget {
           selected: filter.isEmpty,
           onPressed: () => onChanged(filter.clear()),
         ),
-        for (final type in DocumentFilter.selectable)
+        for (final type in DocumentType.supported)
           AppChip(
             label: type.label,
             count: stats?.countByType[type] ?? 0,
