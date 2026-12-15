@@ -36,6 +36,7 @@ abstract final class AppToast {
     IconData? icon,
     AppToastAction? action,
     AppToastVariant variant = AppToastVariant.primary,
+    Duration? visibleFor,
   }) => AppToaster.of(context)._show(
     _ToastData(
       title: title,
@@ -47,6 +48,7 @@ abstract final class AppToast {
               : null),
       action: action,
     ),
+    visibleFor,
   );
 }
 
@@ -91,11 +93,11 @@ class AppToasterState extends State<AppToaster> {
   int _generation = 0;
   Timer? _timer;
 
-  AppToastEntry _show(_ToastData data) {
+  AppToastEntry _show(_ToastData data, Duration? visibleFor) {
     _timer?.cancel();
     final generation = ++_generation;
     setState(() => _current = data);
-    _timer = Timer(widget.visibleFor, () => _hide(generation));
+    _timer = Timer(visibleFor ?? widget.visibleFor, () => _hide(generation));
     return AppToastEntry._(() => _hide(generation));
   }
 

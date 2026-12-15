@@ -10,5 +10,8 @@
   "undo": "Undo",
   "splashFailedTitle": "The app couldn't start",
   "splashFailedStorage": "Couldn't open the document storage",
-  "splashFailedTimeout": "Startup is taking too long"
+  "splashFailedTimeout": "Startup is taking too long",
+  "playUpdateReady": "Update ready to install",
+  "playUpdateInstall": "Install",
+  "playUpdateInstallFailed": "Couldn't install the update"
 }
