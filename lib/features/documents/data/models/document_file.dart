@@ -1,24 +1,37 @@
+import 'package:path/path.dart' as p;
+
+/// The formats that can be imported and opened in the document reader.
 enum DocumentType {
-  pdf,
-  docx,
-  djvu,
-  other;
+  pdf('PDF', ['pdf']),
+  docx('DOCX', ['docx']),
+  djvu('DjVu', ['djvu']),
+  markdown('Markdown', ['md', 'markdown']),
+  other('Other', []);
 
-  String get label => switch (this) {
-    DocumentType.pdf => 'PDF',
-    DocumentType.docx => 'DOCX',
-    DocumentType.djvu => 'DjVu',
-    DocumentType.other => 'Other',
+  const DocumentType(this.label, this.extensions);
+
+  final String label;
+  final List<String> extensions;
+
+  bool get isSupported => extensions.isNotEmpty;
+
+  static final supported = List<DocumentType>.unmodifiable(
+    values.where((type) => type.isSupported),
+  );
+
+  static final _byExtension = {
+    for (final type in supported)
+      for (final extension in type.extensions) extension: type,
   };
-}
 
-DocumentType documentTypeFromExtension(String extension) =>
-    switch (extension.toLowerCase()) {
-      'pdf' => DocumentType.pdf,
-      'docx' => DocumentType.docx,
-      'djvu' => DocumentType.djvu,
-      _ => DocumentType.other,
-    };
+  static final supportedExtensions = List<String>.unmodifiable(
+    _byExtension.keys,
+  );
+
+  static DocumentType fromPath(String path) =>
+      _byExtension[p.extension(path).toLowerCase().replaceFirst('.', '')] ??
+      other;
+}
 
 class DocumentFile {
   const DocumentFile({

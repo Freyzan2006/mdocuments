@@ -176,8 +176,8 @@ final lastReadingProgressPageProvider = FutureProvider.family<int?, String>(
       ref.watch(readingProgressRepositoryProvider).load(documentPath),
 );
 
-/// Legacy scroll fraction saved before DOCX became page-based. Kept only so
-/// the viewer can migrate it to a page number on first open.
+/// Scroll fraction for continuous documents, including legacy DOCX progress
+/// that the viewer migrates to a page number on first open.
 final lastReadingOffsetProvider = FutureProvider.family<double?, String>(
   (ref, documentPath) =>
       ref.watch(readingOffsetRepositoryProvider).load(documentPath),

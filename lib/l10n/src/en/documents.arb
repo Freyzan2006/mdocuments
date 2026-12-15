@@ -5,6 +5,7 @@
   "documentsEmpty": "No documents yet",
   "documentsLoadError": "Could not load documents",
   "importDocument": "Import document",
+  "unsupportedDocumentFormat": "Unsupported file format",
   "viewerComingSoon": "Viewer coming soon",
   "deleteDocumentTitle": "Delete document?",
   "deleteDocumentBody": "This will permanently delete \"{name}\".",

@@ -34,7 +34,8 @@ class AppSideMenuActions {
 
   Future<void> importDocument() async {
     await controller.close();
-    await DocumentCommands.importDocument(ref);
+    if (!context.mounted) return;
+    await DocumentCommands.importDocument(context, ref);
   }
 
   Future<void> openFavorites() async {

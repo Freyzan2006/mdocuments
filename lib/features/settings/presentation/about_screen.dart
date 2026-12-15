@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/config/app_brand.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -11,6 +12,7 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final formats = DocumentType.supported.map((type) => type.label).join(', ');
 
     return AppScaffold(
       header: AppHeader(
@@ -48,7 +50,7 @@ class AboutScreen extends StatelessWidget {
                     (
                       AppIcons.files,
                       l10n.aboutFormatsTitle,
-                      l10n.aboutFormatsBody,
+                      l10n.aboutFormatsBody(formats),
                     ),
                     (
                       AppIcons.zap,

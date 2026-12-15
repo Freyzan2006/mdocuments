@@ -45,7 +45,11 @@ class DocumentViewerScreen extends ConsumerStatefulWidget {
 
 class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   final _headerVisibility = HeaderVisibilityController();
-  late final ReadingProgressController _readingProgress;
+  ReadingProgressController<int>? _pageProgress;
+  ReadingProgressController<double>? _scrollProgress;
+
+  ReadingProgressController<num> get _readingProgress =>
+      _scrollProgress ?? _pageProgress!;
   late final DocumentHighlightsController _highlights;
   late final DocumentBookmarksController _bookmarks;
   final _password = DocumentPasswordController();
@@ -73,11 +77,21 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       ref.read(highlightsRepositoryProvider),
       widget.file.path,
     );
-    _readingProgress = ReadingProgressController.page(
-      repository: ref.read(readingProgressRepositoryProvider),
-      documentPath: widget.file.path,
-      onSaved: _onReadingProgressSaved,
-    );
+    if (widget.file.type == DocumentType.markdown) {
+      _scrollProgress = ReadingProgressController(
+        repository: ref.read(readingOffsetRepositoryProvider),
+        defaultPosition: 0.0,
+        documentPath: widget.file.path,
+        onSaved: _onReadingProgressSaved,
+      );
+    } else {
+      _pageProgress = ReadingProgressController(
+        repository: ref.read(readingProgressRepositoryProvider),
+        defaultPosition: 1,
+        documentPath: widget.file.path,
+        onSaved: _onReadingProgressSaved,
+      );
+    }
     _bookmarks = DocumentBookmarksController(
       ref.read(bookmarksRepositoryProvider),
       widget.file.path,
@@ -128,6 +142,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   }
 
   void _handleViewerReady(DocumentViewerController controller) {
+    _viewerController?.removeListener(_onControllerChanged);
     controller.addListener(_onControllerChanged);
     setState(() => _viewerController = controller);
     if (controller.supportsPagination && controller.pageCount > 0) {
@@ -151,7 +166,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           pageCount,
         );
         await pages.save(widget.file.path, page);
-        if (mounted) await _readingProgress.load();
+        if (mounted) await _pageProgress?.load();
       }
       await offsets.clear(widget.file.path);
       _providers
@@ -164,7 +179,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   }
 
   void _handlePageChanged(int? page) {
-    if (_progressTrackingReady) _readingProgress.onPageChanged(page);
+    if (_progressTrackingReady) _pageProgress?.onPositionChanged(page);
   }
 
   Future<void> _rememberPageCount(int count) async {
@@ -263,7 +278,13 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     return DocumentViewerFactory.build(
       file: file,
       initialPageNumber:
-          _viewerController?.currentPage ?? _readingProgress.initialPage,
+          _viewerController?.currentPage ?? _pageProgress?.initialPosition ?? 1,
+      initialReadingFraction:
+          _viewerController?.readProgress ??
+          _scrollProgress?.initialPosition ??
+          0,
+      onReadingFractionChanged: (fraction) =>
+          _scrollProgress?.onPositionChanged(fraction),
       highlights: _highlights,
       onPageChanged: _handlePageChanged,
       onReady: _handleViewerReady,

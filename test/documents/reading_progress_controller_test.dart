@@ -17,7 +17,8 @@ void main() {
   late _MemoryRepository repository;
   var reports = 0;
 
-  ReadingProgressController controller() => ReadingProgressController.page(
+  ReadingProgressController<int> controller() => ReadingProgressController(
+    defaultPosition: 1,
     repository: repository,
     documentPath: 'doc.pdf',
     onSaved: () => reports++,
@@ -30,7 +31,7 @@ void main() {
 
   test('dispose writes the pending page and reports only afterwards', () async {
     controller()
-      ..onPageChanged(3)
+      ..onPositionChanged(3)
       ..dispose();
     expect(reports, 0);
 

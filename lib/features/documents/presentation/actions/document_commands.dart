@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/navigation/app_nav_tab.dart';
@@ -9,7 +10,6 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../../application/documents_providers.dart';
 import '../../data/models/document_file.dart';
 import '../favorites/favorites_screen.dart';
-import '../viewer/document_viewer_factory.dart';
 import '../viewer/document_viewer_screen.dart';
 
 abstract final class DocumentCommands {
@@ -40,23 +40,37 @@ abstract final class DocumentCommands {
     );
   }
 
-  static Future<void> importDocument(WidgetRef ref) => _pickAndImport(ref);
+  static Future<void> importDocument(BuildContext context, WidgetRef ref) =>
+      _pickAndImport(context, ref);
 
   /// Imports a picked document and immediately opens it, unlike the regular
   /// import used by the FAB and side menu, which only adds it to Documents.
   static Future<void> importAndOpen(BuildContext context, WidgetRef ref) async {
-    final file = await _pickAndImport(ref);
+    final file = await _pickAndImport(context, ref);
     if (file == null || !context.mounted) return;
     await open(context, ref, file);
   }
 
-  static Future<DocumentFile?> _pickAndImport(WidgetRef ref) async {
+  static Future<DocumentFile?> _pickAndImport(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    // Android filters by MIME type. A provider can report Markdown as generic
+    // text or binary data, so validate the file extension after selection.
+    final isAndroid = defaultTargetPlatform == TargetPlatform.android;
     final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['pdf', 'docx', 'djvu'],
+      type: isAndroid ? FileType.any : FileType.custom,
+      allowedExtensions: isAndroid ? null : DocumentType.supportedExtensions,
     );
     final path = file?.path;
-    if (path == null) return null;
+    if (path == null || !context.mounted) return null;
+    if (!DocumentType.fromPath(path).isSupported) {
+      AppToast.show(
+        context: context,
+        title: Text(AppLocalizations.of(context)!.unsupportedDocumentFormat),
+      );
+      return null;
+    }
     return ref
         .read(documentsProvider.notifier)
         .import(path, consumeSource: true);
@@ -81,7 +95,7 @@ abstract final class DocumentCommands {
     await ref.read(recentlyOpenedProvider.notifier).markOpened(file.path);
     if (!context.mounted) return;
 
-    if (!DocumentViewerFactory.supports(file.type)) {
+    if (!file.type.isSupported) {
       AppToast.show(
         context: context,
         title: Text(AppLocalizations.of(context)!.viewerComingSoon),

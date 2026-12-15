@@ -29,7 +29,12 @@
   "aboutFreeTitle": "Completely free",
   "aboutFreeBody": "Every feature is available right away, with no subscriptions or paid tiers.",
   "aboutFormatsTitle": "All formats in one app",
-  "aboutFormatsBody": "PDF and DOCX in one place. More formats are coming over time.",
+  "aboutFormatsBody": "Supported formats include {formats}.",
+  "@aboutFormatsBody": {
+    "placeholders": {
+      "formats": { "type": "String" }
+    }
+  },
   "aboutPerformanceTitle": "Built for speed",
   "aboutPerformanceBody": "Speed matters to us: we aim to make the app faster and smoother, from opening a document to turning pages.",
   "aboutVersion": "Version",

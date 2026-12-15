@@ -91,7 +91,8 @@ class DocumentViewerToolbar extends ConsumerWidget {
             semanticsLabel: l10n.pdfMenuSearch,
             onPressed: onSearch,
           ),
-        if (controller != null)
+        if (controller != null &&
+            (controller.supportsPagination || controller.outline.isNotEmpty))
           AppIconButton(
             icon: AppIcons.tableOfContents,
             semanticsLabel: l10n.pdfMenuNotes,

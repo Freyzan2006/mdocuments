@@ -56,6 +56,8 @@ void main() {
     final viewer = DocumentViewerFactory.build(
       file: _file,
       initialPageNumber: 1,
+      initialReadingFraction: 0,
+      onReadingFractionChanged: (_) {},
       highlights: ValueNotifier(const []),
       onPageChanged: (_) {},
       onReady: (_) {},

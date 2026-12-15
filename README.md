@@ -4,7 +4,7 @@
 
 <h1 align="center">MDocuments</h1>
 
-<p align="center">Read, annotate, and organize <strong>PDF, DjVu, and DOCX</strong> files on your device.</p>
+<p align="center">Read and organize <strong>PDF, DjVu, DOCX, and Markdown</strong> files on your device.</p>
 
 <p align="center">
   <a href="#features">Features</a> ·
@@ -24,6 +24,7 @@
 ## Features
 
 - **Read and annotate.** Bookmark pages, search supported text, and add highlights and notes.
+- **Read Markdown.** Open `.md` and `.markdown` files with formatted text and resume from your saved scroll position.
 - **Organize your files.** Import documents, group them with tags, and resume where you left off.
 - **Discover books and papers.** Search and download openly available titles from the Internet Archive and arXiv.
 - **Reading preferences.** Choose a light or dark theme, use a warm reading filter, and switch between English, Russian, and Uzbek.

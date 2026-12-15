@@ -1,20 +1,22 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:reader_documents/features/documents/data/repositories/reading_progress_repository.dart';
+import 'package:reader_documents/core/storage/primitive_document_store.dart';
 
-/// Restores and records the last read page. Older DOCX scroll fractions are
-/// migrated once by the viewer screen.
-class ReadingProgressController extends ChangeNotifier {
-  ReadingProgressController.page({
-    required ReadingProgressRepository repository,
+/// Restores and saves either a page number or a scroll fraction.
+class ReadingProgressController<T extends num> extends ChangeNotifier {
+  ReadingProgressController({
+    required this.repository,
+    required T defaultPosition,
     required this.documentPath,
     this.onSaved,
-  }) : _pages = repository;
+  }) : _defaultPosition = defaultPosition,
+       _initialPosition = defaultPosition;
 
   static const _saveDebounce = Duration(milliseconds: 400);
 
-  final ReadingProgressRepository _pages;
+  final PrimitiveDocumentStore<T> repository;
+  final T _defaultPosition;
   final String documentPath;
 
   /// Called after every completed write, including the one from [dispose].
@@ -26,27 +28,26 @@ class ReadingProgressController extends ChangeNotifier {
   final VoidCallback? onSaved;
 
   Timer? _saveTimer;
-  int? _pendingPage;
+  T? _pendingPosition;
 
   bool _isReady = false;
-  int _initialPage = 1;
+  bool _disposed = false;
+  T _initialPosition;
 
   bool get isReady => _isReady;
-  int get initialPage => _initialPage;
+  T get initialPosition => _initialPosition;
 
   Future<void> load() async {
-    _initialPage = await _pages.load(documentPath) ?? 1;
+    final saved = await repository.load(documentPath);
+    if (_disposed) return;
+    _initialPosition = saved ?? _defaultPosition;
     _isReady = true;
     notifyListeners();
   }
 
-  void onPageChanged(int? pageNumber) {
-    if (pageNumber == null) return;
-    _pendingPage = pageNumber;
-    _scheduleSave();
-  }
-
-  void _scheduleSave() {
+  void onPositionChanged(T? position) {
+    if (position == null) return;
+    _pendingPosition = position;
     _saveTimer?.cancel();
     _saveTimer = Timer(_saveDebounce, flush);
   }
@@ -57,17 +58,18 @@ class ReadingProgressController extends ChangeNotifier {
   /// to wait for the write to land, or they will re-read the previous value and
   /// keep showing it.
   Future<void> flush() async {
-    final page = _pendingPage;
-    _pendingPage = null;
+    final position = _pendingPosition;
+    _pendingPosition = null;
     // Reporting only after an awaited write also keeps [onSaved] out of
     // [dispose], where the widget tree is locked.
-    if (page == null) return;
-    await _pages.save(documentPath, page);
+    if (position == null) return;
+    await repository.save(documentPath, position);
     onSaved?.call();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _saveTimer?.cancel();
     unawaited(flush());
     super.dispose();

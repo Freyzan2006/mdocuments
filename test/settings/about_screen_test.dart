@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/core/storage/app_cache.dart';
+import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/settings/application/cache_commands.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/features/settings/presentation/about_screen.dart';
@@ -49,6 +50,8 @@ void main() {
     ]) {
       expect(find.text(title), findsOneWidget);
     }
+    final formats = DocumentType.supported.map((type) => type.label).join(', ');
+    expect(find.text('Supported formats include $formats.'), findsOneWidget);
     expect(
       find.text('Your files are stored only on your device.'),
       findsOneWidget,
