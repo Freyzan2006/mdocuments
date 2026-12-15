@@ -40,6 +40,8 @@ make dev-android  # Or make dev-linux on a configured Linux desktop
 
 Run `make check` for formatting, localization, analysis, and Flutter and Rust tests. Run `make hooks-install` to enable the repository's Git hooks.
 
+Documentation-only pull requests use a lightweight GitHub check.
+
 <details>
 <summary>Rendering and test fixtures</summary>
 
