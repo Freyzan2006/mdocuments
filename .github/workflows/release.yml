@@ -1,21 +1,13 @@
 name: Release (Android)
 
-# Builds the signed App Bundle and, when asked, uploads it to Google Play.
-#
-# Run it from the Actions tab ("Run workflow"):
-# - track "none": only build; download the .aab from the run's artifacts.
-#   This is how the FIRST release is made: Google Play accepts the very
-#   first upload of a new app only through the Play Console UI.
-# - any other track: also upload to that Play track. Works once the app
-#   exists in Play Console, has had its first manual upload, and the
-#   service account has release rights for it (see DEPLOY.md). Publishing
-#   requires a successful CI run for the selected commit on main.
-#
-# The version comes from pubspec.yaml (`version: name+code`); Play rejects a
-# version code it has already seen, so bump it before each upload
-# (`make bump-version`).
+# Successful CI on main sends the checked commit to closed testing.
+# Run manually to build an artifact or select a different Play track.
 
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       track:
@@ -40,20 +32,28 @@ permissions:
   actions: read
   contents: read
 
-concurrency:
-  group: release-android
-  cancel-in-progress: false
-
 jobs:
   build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_sha == github.sha)
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    concurrency:
+      group: release-android
+      cancel-in-progress: false
     env:
       PACKAGE_NAME: uz.freyzan.mdocumentsmanager
       AAB_PATH: build/app/outputs/bundle/release/app-release.aab
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      PLAY_TRACK: ${{ github.event_name == 'workflow_run' && 'alpha' || inputs.track }}
+      PLAY_STATUS: ${{ github.event_name == 'workflow_run' && 'completed' || inputs.status }}
     steps:
       - name: Require successful CI on main
-        if: inputs.track != 'none'
+        if: github.event_name == 'workflow_dispatch' && env.PLAY_TRACK != 'none'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -71,6 +71,8 @@ jobs:
           fi
 
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
 
       - name: Check signing secrets
         env:
@@ -90,7 +92,7 @@ jobs:
           fi
 
       - name: Check Play secret
-        if: inputs.track != 'none'
+        if: env.PLAY_TRACK != 'none'
         env:
           SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -141,15 +143,22 @@ jobs:
           } > android/key.properties
 
       - name: Build App Bundle
-        run: flutter build appbundle --release
+        run: |
+          build_args=(appbundle --release)
+          version=$(sed -nE 's/^version: *(.+)$/\1/p' pubspec.yaml)
+          if [[ "$PLAY_TRACK" != 'none' ]]; then
+            # Release run 3 uploaded versionCode 8 before this workflow assigned it.
+            version_code=$((GITHUB_RUN_NUMBER + 5))
+            build_args+=(--build-number "$version_code")
+            version="${version%%+*}+$version_code"
+          fi
+
+          flutter build "${build_args[@]}"
+          echo "Built $PACKAGE_NAME $version" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify bundle signature
-        env:
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: |
-          jarsigner -verify "$AAB_PATH" | tail -1
-          version=$(sed -nE 's/^version: *(.+)$/\1/p' pubspec.yaml)
-          echo "Built $PACKAGE_NAME $version" >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: LC_ALL=C jarsigner -verify "$AAB_PATH" | grep -Fx 'jar verified.'
 
       - name: Remove signing files
         if: always()
@@ -163,11 +172,11 @@ jobs:
           retention-days: 30
 
       - name: Upload to Google Play
-        if: inputs.track != 'none'
+        if: env.PLAY_TRACK != 'none'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: ${{ env.AAB_PATH }}
-          track: ${{ inputs.track }}
-          status: ${{ inputs.status }}
+          tracks: ${{ env.PLAY_TRACK }}
+          status: ${{ env.PLAY_STATUS }}
