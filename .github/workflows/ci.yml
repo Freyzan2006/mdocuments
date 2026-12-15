@@ -10,7 +10,43 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      full_ci: ${{ steps.classify.outputs.full_ci }}
+      android_changed: ${{ steps.classify.outputs.android_changed }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed paths
+        id: classify
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch)
+              printf 'full_ci=true\nandroid_changed=false\n' >> "$GITHUB_OUTPUT"
+              ;;
+            pull_request)
+              bash .github/scripts/classify-changes.sh "$PR_BASE...$PR_HEAD" >> "$GITHUB_OUTPUT"
+              ;;
+            push)
+              if git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+                bash .github/scripts/classify-changes.sh "$PUSH_BEFORE..$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+              else
+                printf 'full_ci=true\nandroid_changed=true\n' >> "$GITHUB_OUTPUT"
+              fi
+              ;;
+          esac
+
   static_checks:
+    needs: changes
+    if: needs.changes.outputs.full_ci == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +75,8 @@ jobs:
           make analyze
 
   flutter_tests:
+    needs: changes
+    if: needs.changes.outputs.full_ci == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,6 +102,8 @@ jobs:
         run: make test
 
   rust_tests:
+    needs: changes
+    if: needs.changes.outputs.full_ci == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -77,16 +117,32 @@ jobs:
 
   check:
     if: always()
-    needs: [static_checks, flutter_tests, rust_tests]
+    needs: [changes, static_checks, flutter_tests, rust_tests]
     runs-on: ubuntu-latest
     steps:
-      - name: Require every CI job to pass
+      - name: Require the checks for these changes
         env:
+          CLASSIFIED: ${{ needs.changes.result }}
+          FULL_CI: ${{ needs.changes.outputs.full_ci }}
           STATIC_CHECKS: ${{ needs.static_checks.result }}
           FLUTTER_TESTS: ${{ needs.flutter_tests.result }}
           RUST_TESTS: ${{ needs.rust_tests.result }}
         run: |
-          if [[ "$STATIC_CHECKS $FLUTTER_TESTS $RUST_TESTS" != 'success success success' ]]; then
-            echo "::error::Static checks: $STATIC_CHECKS, Flutter tests: $FLUTTER_TESTS, Rust tests: $RUST_TESTS"
+          if [[ "$CLASSIFIED" != 'success' ]]; then
+            echo "::error::Could not classify the changes."
             exit 1
           fi
+
+          case "$FULL_CI" in
+            true) expected=success ;;
+            false) expected=skipped ;;
+            *) echo "::error::Missing CI classification."; exit 1 ;;
+          esac
+          if [[ "$STATIC_CHECKS $FLUTTER_TESTS $RUST_TESTS" != "$expected $expected $expected" ]]; then
+            echo "::error::Expected $expected. Static checks: $STATIC_CHECKS, Flutter tests: $FLUTTER_TESTS, Rust tests: $RUST_TESTS"
+            exit 1
+          fi
+
+      - name: Android release needed
+        if: github.event_name == 'push' && needs.changes.outputs.android_changed == 'true'
+        run: echo "Android build inputs changed."

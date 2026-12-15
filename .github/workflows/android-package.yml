@@ -1,0 +1,207 @@
+name: Android package
+
+on:
+  workflow_call:
+    inputs:
+      source_sha:
+        type: string
+        required: true
+      track:
+        type: string
+        required: true
+      status:
+        type: string
+        required: true
+      automatic:
+        type: boolean
+        required: true
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_KEY_ALIAS:
+        required: false
+      ANDROID_KEY_PASSWORD:
+        required: false
+      PLAY_SERVICE_ACCOUNT_JSON:
+        required: false
+
+concurrency:
+  group: release-android
+  cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: uz.freyzan.mdocumentsmanager
+  SOURCE_SHA: ${{ inputs.source_sha }}
+  PLAY_TRACK: ${{ inputs.track }}
+  PLAY_STATUS: ${{ inputs.status }}
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.freshness.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        if: inputs.automatic
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+
+      - name: Check for newer Android changes
+        id: freshness
+        env:
+          AUTOMATIC: ${{ inputs.automatic }}
+        run: |
+          if [[ "$AUTOMATIC" == 'true' ]]; then
+            newer=$(bash .github/scripts/classify-changes.sh "$SOURCE_SHA..origin/main")
+            if grep -Fxq 'android_changed=true' <<< "$newer"; then
+              echo "::notice::A newer Android change superseded this release."
+              exit 0
+            fi
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check signing secrets
+        if: steps.freshness.outputs.ready == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=()
+          [ -n "$KEYSTORE" ] || missing+=(ANDROID_KEYSTORE_BASE64)
+          [ -n "$STORE_PASSWORD" ] || missing+=(ANDROID_KEYSTORE_PASSWORD)
+          [ -n "$KEY_ALIAS" ] || missing+=(ANDROID_KEY_ALIAS)
+          [ -n "$KEY_PASSWORD" ] || missing+=(ANDROID_KEY_PASSWORD)
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing repository secrets: ${missing[*]} (see DEPLOY.md)"
+            exit 1
+          fi
+
+      - name: Check Play secret
+        if: steps.freshness.outputs.ready == 'true' && env.PLAY_TRACK != 'none'
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set (see DEPLOY.md)"
+            exit 1
+          fi
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      AAB_PATH: build/app/outputs/bundle/release/app-release.aab
+    outputs:
+      bundle_sha256: ${{ steps.verify.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.47.5"
+          cache: true
+
+      # The DjVu decoder in rust/ is compiled for every Android ABI by
+      # hook/build.dart; rustup (preinstalled on the runner) installs the
+      # toolchain and targets pinned in rust/rust-toolchain.toml.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      # The merged ARB files are generated (git-ignored) and `flutter pub get`
+      # already needs them to generate the localizations.
+      - name: Merge translations
+        run: dart tool/merge_arb.dart
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Write signing config
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 --decode > android/app/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - name: Build App Bundle
+        run: |
+          build_args=(appbundle --release)
+          version=$(sed -nE 's/^version: *(.+)$/\1/p' pubspec.yaml)
+          if [[ "$PLAY_TRACK" != 'none' ]]; then
+            # Release run 3 uploaded versionCode 8 before this workflow assigned it.
+            version_code=$((GITHUB_RUN_NUMBER + 5))
+            build_args+=(--build-number "$version_code")
+            version="${version%%+*}+$version_code"
+          fi
+
+          flutter build "${build_args[@]}"
+          echo "Built $PACKAGE_NAME $version" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify bundle signature
+        id: verify
+        shell: bash
+        run: |
+          LC_ALL=C jarsigner -verify "$AAB_PATH" | grep -Fx 'jar verified.'
+          checksum=$(sha256sum "$AAB_PATH")
+          echo "sha256=${checksum%% *}" >> "$GITHUB_OUTPUT"
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: ${{ env.AAB_PATH }}
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  publish:
+    if: inputs.track != 'none'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-release-aab
+
+      - name: Verify downloaded bundle checksum
+        env:
+          EXPECTED_CHECKSUM: ${{ needs.build.outputs.bundle_sha256 }}
+        run: |
+          printf '%s  %s\n' "$EXPECTED_CHECKSUM" app-release.aab | sha256sum --check
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: app-release.aab
+          tracks: ${{ env.PLAY_TRACK }}
+          status: ${{ env.PLAY_STATUS }}
