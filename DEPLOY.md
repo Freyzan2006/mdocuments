@@ -87,6 +87,12 @@ after successful push CI on `main`. It builds the checked commit and
 releases it to the `alpha` closed testing track as `completed`. Promote a
 tested bundle to production manually in Play Console.
 
+CI runs static checks, Flutter tests, and Rust tests in parallel. The
+required `check` job passes only when all three succeed. The release
+workflow validates inputs and secrets in `prepare`, signs and stores the
+AAB in `build`, then verifies the downloaded artifact before `publish`
+uploads it to Play.
+
 Run the workflow manually from the Actions tab to build an artifact
 (`track=none`) or choose a Play track and release status. Manual Play
 uploads also require successful CI for the selected commit on `main`.
