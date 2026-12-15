@@ -6,8 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  check:
+  static_checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,12 +20,6 @@ jobs:
           channel: stable
           flutter-version: "3.47.5"
           cache: true
-
-      # The DjVu decoder in rust/ is built by hook/build.dart during tests;
-      # rustup (preinstalled on the runner) fetches the pinned toolchain.
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
 
       # The merged ARB files are generated (git-ignored) and `flutter pub get`
       # already needs them to generate the localizations.
@@ -35,5 +32,61 @@ jobs:
       - name: Validate lefthook config
         run: dart run lefthook_dart validate
 
-      - name: Run pre-commit checks
-        run: make check
+      - name: Check formatting, translations, and analysis
+        run: |
+          make check-format
+          flutter gen-l10n
+          make analyze
+
+  flutter_tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.47.5"
+          cache: true
+
+      # Flutter tests build the native DjVu decoder through hook/build.dart.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Merge translations
+        run: dart tool/merge_arb.dart
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run Flutter tests
+        run: make test
+
+  rust_tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Run Rust tests
+        run: make check-rust
+
+  check:
+    if: always()
+    needs: [static_checks, flutter_tests, rust_tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every CI job to pass
+        env:
+          STATIC_CHECKS: ${{ needs.static_checks.result }}
+          FLUTTER_TESTS: ${{ needs.flutter_tests.result }}
+          RUST_TESTS: ${{ needs.rust_tests.result }}
+        run: |
+          if [[ "$STATIC_CHECKS $FLUTTER_TESTS $RUST_TESTS" != 'success success success' ]]; then
+            echo "::error::Static checks: $STATIC_CHECKS, Flutter tests: $FLUTTER_TESTS, Rust tests: $RUST_TESTS"
+            exit 1
+          fi
