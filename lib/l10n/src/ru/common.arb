@@ -10,5 +10,8 @@
   "undo": "Отменить",
   "splashFailedTitle": "Не удалось запустить приложение",
   "splashFailedStorage": "Не открылось хранилище документов",
-  "splashFailedTimeout": "Запуск занимает слишком много времени"
+  "splashFailedTimeout": "Запуск занимает слишком много времени",
+  "playUpdateReady": "Обновление готово к установке",
+  "playUpdateInstall": "Установить",
+  "playUpdateInstallFailed": "Не удалось установить обновление"
 }

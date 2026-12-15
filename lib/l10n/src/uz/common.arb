@@ -10,5 +10,8 @@
   "undo": "Bekor qilish",
   "splashFailedTitle": "Ilovani ishga tushirib bo'lmadi",
   "splashFailedStorage": "Hujjatlar ombori ochilmadi",
-  "splashFailedTimeout": "Ishga tushish juda uzoq davom etmoqda"
+  "splashFailedTimeout": "Ishga tushish juda uzoq davom etmoqda",
+  "playUpdateReady": "Yangilanish o'rnatishga tayyor",
+  "playUpdateInstall": "O'rnatish",
+  "playUpdateInstallFailed": "Yangilanishni o'rnatib bo'lmadi"
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -17,6 +18,8 @@ import 'package:reader_documents/features/documents/presentation/actions/shared_
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
+
+import 'play_updates.dart';
 
 enum AppSplashFailure { storage, timeout }
 
@@ -181,6 +184,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
         const RecentDocumentShortcuts(),
         const ContinueReadingTilePublisher(),
         const AppShell(),
+        if (_splashGone && Platform.isAndroid) const PlayUpdates(),
         if (!_splashGone)
           FadeTransition(
             opacity: _exit,
