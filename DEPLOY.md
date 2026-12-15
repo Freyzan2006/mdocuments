@@ -82,20 +82,25 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
 
 ## CI/CD
 
-`.github/workflows/release.yml` (`Release (Android)`) runs automatically
-after successful push CI on `main`. It builds the checked commit and
-releases it to the `alpha` closed testing track as `completed`. Promote a
-tested bundle to production manually in Play Console.
+`.github/workflows/release.yml` (`Release (Android)`) builds and uploads
+after successful push CI on `main` when Android build inputs changed.
+It releases the checked commit to the `alpha` closed testing track.
+Promote a tested bundle to production manually in Play Console.
 
-CI runs static checks, Flutter tests, and Rust tests in parallel. The
-required `check` job passes only when all three succeed. The release
-workflow validates inputs and secrets in `prepare`, signs and stores the
-AAB in `build`, then verifies the downloaded artifact before `publish`
-uploads it to Play.
+Documentation and store metadata changes use a lightweight `check`.
+Other changes run static checks, Flutter tests, and Rust tests in
+parallel. Tests, workflow files, and desktop or iOS files can require
+full CI without changing the Android bundle. The path rules live in
+[`classify-changes.sh`](.github/scripts/classify-changes.sh).
+
+For an eligible release, the packaging workflow validates inputs and
+secrets in `prepare`, signs and stores the AAB in `build`, then verifies
+the downloaded artifact before `publish` uploads it to Play.
 
 Run the workflow manually from the Actions tab to build an artifact
 (`track=none`) or choose a Play track and release status. Manual Play
-uploads also require successful CI for the selected commit on `main`.
+uploads require full successful CI for the selected commit on `main`.
+Run CI manually if the automatic run took the lightweight path.
 Both entry points build and verify a signed AAB and keep it as a 30-day
 artifact.
 
