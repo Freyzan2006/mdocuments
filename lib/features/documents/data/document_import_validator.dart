@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'doc/doc_text.dart';
 import 'models/document_file.dart';
 import 'utf8_document_text.dart';
 
@@ -15,6 +16,7 @@ abstract final class DocumentImportValidator {
     final validator = switch (type) {
       DocumentType.sourceCode ||
       DocumentType.plainText => validateUtf8DocumentText,
+      DocumentType.doc => validateDocDocument,
       DocumentType.pdf ||
       DocumentType.docx ||
       DocumentType.djvu ||

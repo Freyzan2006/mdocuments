@@ -225,6 +225,11 @@ class _FormatIcon extends StatelessWidget {
         const Color(0xFF295CB5),
         const Color(0xFF9DBDFF),
       ),
+      DocumentType.doc => (
+        LucideIcons.fileType,
+        const Color(0xFF3E5186),
+        const Color(0xFFB2BFF6),
+      ),
       DocumentType.djvu => (
         LucideIcons.scanLine,
         const Color(0xFF8D5719),

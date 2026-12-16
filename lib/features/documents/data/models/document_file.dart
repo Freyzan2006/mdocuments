@@ -6,6 +6,7 @@ import 'source_code_language.dart';
 enum DocumentType {
   pdf('PDF', ['pdf']),
   docx('DOCX', ['docx']),
+  doc('DOC', ['doc'], isContinuous: true),
   djvu('DjVu', ['djvu']),
   plainText('TXT', ['txt'], isContinuous: true),
   markdown('Markdown', ['md', 'markdown'], isContinuous: true),

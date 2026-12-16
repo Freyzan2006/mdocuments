@@ -1,8 +1,10 @@
-//! C ABI over djvu-rs for the app's DjVu viewer.
+//! C ABI for the app's native document readers.
 //!
 //! Every entry point is synchronous and must be called from one thread per
 //! document at a time; the Dart side owns each document on a worker isolate.
 //! No entry point unwinds into Dart: panics become the failure value.
+
+mod word;
 
 use std::ffi::{CStr, CString, c_char};
 use std::panic::{AssertUnwindSafe, catch_unwind};
