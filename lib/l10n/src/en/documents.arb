@@ -23,6 +23,12 @@
   "documentsLoadError": "Could not load documents",
   "importDocument": "Import document",
   "supportedDocumentFormats": "Supported formats",
+  "formatExtensionCount": "{count, plural, one{{count} extension} other{{count} extensions}}",
+  "@formatExtensionCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "unsupportedDocumentFormat": "Unsupported file format",
   "viewerComingSoon": "Viewer coming soon",
   "deleteDocumentTitle": "Delete document?",

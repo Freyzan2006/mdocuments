@@ -16,6 +16,7 @@
   "documentsLoadError": "Не удалось загрузить документы",
   "importDocument": "Импортировать документ",
   "supportedDocumentFormats": "Поддерживаемые форматы",
+  "formatExtensionCount": "{count, plural, one{{count} расширение} few{{count} расширения} many{{count} расширений} other{{count} расширения}}",
   "unsupportedDocumentFormat": "Формат файла не поддерживается",
   "viewerComingSoon": "Просмотр скоро появится",
   "deleteDocumentTitle": "Удалить документ?",

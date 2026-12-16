@@ -16,6 +16,7 @@
   "documentsLoadError": "Hujjatlarni yuklab bo'lmadi",
   "importDocument": "Hujjat import qilish",
   "supportedDocumentFormats": "Qo‘llab-quvvatlanadigan formatlar",
+  "formatExtensionCount": "{count} ta kengaytma",
   "unsupportedDocumentFormat": "Fayl formati qoʻllab-quvvatlanmaydi",
   "viewerComingSoon": "Ko'ruvchi tez orada",
   "deleteDocumentTitle": "Hujjatni o'chirish?",
