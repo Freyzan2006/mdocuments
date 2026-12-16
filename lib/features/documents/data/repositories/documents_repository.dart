@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:reader_documents/core/storage/directory_file_store.dart';
 
 import '../models/document_file.dart';
+import '../source_code_text.dart';
 
 class DocumentsRepository extends DirectoryFileStore {
   const DocumentsRepository();
@@ -72,6 +73,9 @@ class DocumentsRepository extends DirectoryFileStore {
       final staging = await dir.createTemp('.import-');
       try {
         final copy = await source.copy(p.join(staging.path, name));
+        if (DocumentType.fromPath(name) == DocumentType.sourceCode) {
+          await validateSourceCodeText(copy);
+        }
         document = await copy.rename(await _freePath(dir, name));
       } finally {
         await staging.delete(recursive: true);

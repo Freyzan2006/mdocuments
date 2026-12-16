@@ -9,6 +9,7 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
 import '../../data/models/document_file.dart';
+import '../../data/source_code_text.dart';
 import '../favorites/favorites_screen.dart';
 import '../viewer/document_viewer_screen.dart';
 
@@ -71,9 +72,28 @@ abstract final class DocumentCommands {
       );
       return null;
     }
-    return ref
-        .read(documentsProvider.notifier)
-        .import(path, consumeSource: true);
+    return importSelectedFile(context, ref, path);
+  }
+
+  static Future<DocumentFile?> importSelectedFile(
+    BuildContext context,
+    WidgetRef ref,
+    String path,
+  ) async {
+    try {
+      return await ref
+          .read(documentsProvider.notifier)
+          .import(path, consumeSource: true);
+    } on InvalidSourceCodeText {
+      if (context.mounted) {
+        AppToast.show(
+          context: context,
+          title: Text(AppLocalizations.of(context)!.invalidSourceCodeText),
+          variant: AppToastVariant.destructive,
+        );
+      }
+      return null;
+    }
   }
 
   /// Sets the library filter to just [tag] and switches to the Documents

@@ -77,7 +77,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       ref.read(highlightsRepositoryProvider),
       widget.file.path,
     );
-    if (widget.file.type == DocumentType.markdown) {
+    if (widget.file.type.isContinuous) {
       _scrollProgress = ReadingProgressController(
         repository: ref.read(readingOffsetRepositoryProvider),
         defaultPosition: 0.0,

@@ -14,6 +14,7 @@ import 'package:reader_documents/features/documents/presentation/viewer/common/d
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_bottom_bar.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_header_overlay.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/source_code/source_code_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
@@ -22,6 +23,15 @@ final class _FailingProjection implements PdfProjection {
   @override
   Future<String> pdfPathFor(DocumentFile file) async =>
       throw StateError('no pdf');
+}
+
+Iterable<Color> _spanColors(InlineSpan span) sync* {
+  if (span.style?.color case final color?) yield color;
+  if (span is TextSpan) {
+    for (final child in span.children ?? const <InlineSpan>[]) {
+      yield* _spanColors(child);
+    }
+  }
 }
 
 void main() {
@@ -192,16 +202,7 @@ void main() {
     final code = find.text(example, findRichText: true);
     final syntax = tester.widget<RichText>(code).text;
     final bodyColor = tester.element(code).tokens.palette.ink;
-    Iterable<Color> colors(InlineSpan span) sync* {
-      if (span.style?.color case final color?) yield color;
-      if (span is TextSpan) {
-        for (final child in span.children ?? const <InlineSpan>[]) {
-          yield* colors(child);
-        }
-      }
-    }
-
-    expect(colors(syntax).any((color) => color != bodyColor), isTrue);
+    expect(_spanColors(syntax).any((color) => color != bodyColor), isTrue);
     await tester.tap(find.widgetWithText(AppButton, 'Copy'));
     await tester.pumpAndSettle();
     expect(copied, '$example\n');
@@ -227,5 +228,58 @@ void main() {
       closeTo(fraction, 0.001),
     );
     expect(tester.widget<AppSlider>(slider).value, closeTo(fraction, 0.001));
+  });
+
+  testWidgets('source reader shows line numbers and copies the original code', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final dir = Directory.systemTemp.createTempSync('source_code_viewer_test');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    const source = 'fn main() {\r\n    let value = 42;\r\n}';
+    final code = File('${dir.path}/main.rs')..writeAsStringSync(source);
+    final file = DocumentFile(
+      path: code.path,
+      name: 'main.rs',
+      type: DocumentType.sourceCode,
+      sizeBytes: code.lengthSync(),
+      modifiedAt: DateTime(2026),
+    );
+    await tester.runAsync(() async {
+      await pumpTestApp(
+        tester,
+        DocumentViewerScreen(file: file),
+        wrapApp: (app) => ProviderScope(child: app),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester
+          .widget<FutureBuilder<String>>(find.byType(FutureBuilder<String>))
+          .future;
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SourceCodeView), findsOneWidget);
+    expect(find.text('1\n2\n3'), findsOneWidget);
+    expect(find.byType(MarkdownBody), findsNothing);
+    final body = find.text(source.replaceAll('\r\n', '\n'), findRichText: true);
+    final span = tester.widget<RichText>(body).text;
+    final ink = tester.element(body).tokens.palette.ink;
+    expect(_spanColors(span).any((color) => color != ink), isTrue);
+
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.tap(find.widgetWithText(AppButton, 'Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, source);
   });
 }

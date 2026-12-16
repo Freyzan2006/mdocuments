@@ -1,4 +1,5 @@
 {
+  "invalidSourceCodeText": "UTF-8 matn formatida saqlangan kod faylini tanlang.",
   "documentConversionPdfHint": "Word faylidagi matnni tahrirlash mumkin. Murakkab joylashuv o‘zgarishi mumkin.",
   "documentConversionNeedsOcr": "PDF faylda ajratib olinadigan matn yo‘q. Skanerlangan hujjatlar matnni tanib olishni talab qiladi.",
   "documentConversionProtectedPdf": "Bu PDF fayl himoyalangan.",

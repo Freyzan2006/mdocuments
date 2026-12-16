@@ -1,4 +1,5 @@
 {
+  "invalidSourceCodeText": "Выберите файл исходного кода в кодировке UTF-8.",
   "documentConversionPdfHint": "Текст в Word можно редактировать. Сложная вёрстка может измениться.",
   "documentConversionNeedsOcr": "В PDF не найден текст. Для сканов нужно распознавание.",
   "documentConversionProtectedPdf": "Этот PDF защищён.",

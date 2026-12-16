@@ -14,6 +14,7 @@ import 'package:reader_documents/features/documents/data/conversion/document_con
 import 'package:reader_documents/features/documents/data/conversion/file_converted_pdf_cache.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
+import 'package:reader_documents/features/documents/data/source_code_text.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
 import 'package:reader_documents/features/documents/data/repositories/documents_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/highlights_repository.dart';
@@ -217,6 +218,30 @@ void main() {
 
   group('DocumentsRepository.import', () {
     const repository = DocumentsRepository();
+
+    test(
+      'imports source extensions and rejects binary files with the same suffix',
+      () async {
+        for (final name in ['script.TS', 'main.rs', 'index.js']) {
+          final source = await write(
+            p.join(root.path, 'in', name),
+            'let value = 1;',
+          );
+          final imported = await repository.import(source.path);
+          expect(imported.type, DocumentType.sourceCode);
+        }
+        final binary = File(p.join(root.path, 'in', 'video.ts'))
+          ..writeAsBytesSync([0x47, 0, 0x1f, 0xff]);
+        await expectLater(
+          repository.import(binary.path),
+          throwsA(isA<InvalidSourceCodeText>()),
+        );
+        expect(
+          (await repository.list()).map((file) => file.name),
+          unorderedEquals(['script.TS', 'main.rs', 'index.js']),
+        );
+      },
+    );
 
     test('lists imported .md and .markdown files as Markdown', () async {
       for (final name in ['Notes.MD', 'Guide.markdown']) {

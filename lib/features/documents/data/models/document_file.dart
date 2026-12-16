@@ -5,13 +5,66 @@ enum DocumentType {
   pdf('PDF', ['pdf']),
   docx('DOCX', ['docx']),
   djvu('DjVu', ['djvu']),
-  markdown('Markdown', ['md', 'markdown']),
+  markdown('Markdown', ['md', 'markdown'], isContinuous: true),
+  sourceCode('Code', [
+    'ts',
+    'tsx',
+    'js',
+    'jsx',
+    'mjs',
+    'cjs',
+    'rs',
+    'dart',
+    'py',
+    'pyw',
+    'kt',
+    'kts',
+    'java',
+    'go',
+    'c',
+    'h',
+    'cpp',
+    'cc',
+    'cxx',
+    'hpp',
+    'cs',
+    'swift',
+    'rb',
+    'php',
+    'lua',
+    'r',
+    'sh',
+    'bash',
+    'zsh',
+    'fish',
+    'ps1',
+    'sql',
+    'html',
+    'htm',
+    'css',
+    'scss',
+    'json',
+    'jsonc',
+    'yaml',
+    'yml',
+    'toml',
+    'xml',
+    'svg',
+    'ini',
+    'conf',
+    'gradle',
+    'vue',
+    'svelte',
+    'txt',
+    'log',
+  ], isContinuous: true),
   other('Other', []);
 
-  const DocumentType(this.label, this.extensions);
+  const DocumentType(this.label, this.extensions, {this.isContinuous = false});
 
   final String label;
   final List<String> extensions;
+  final bool isContinuous;
 
   bool get isSupported => extensions.isNotEmpty;
 
