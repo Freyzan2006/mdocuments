@@ -8,14 +8,18 @@ import 'recently_opened_notifier.dart';
 import 'tags_notifier.dart';
 
 class DocumentsNotifier extends AsyncNotifier<List<DocumentFile>> {
+  int _refreshRevision = 0;
+
   @override
   Future<List<DocumentFile>> build() =>
       ref.read(documentsRepositoryProvider).list();
 
   Future<void> refresh() async {
-    state = await AsyncValue.guard(
+    final revision = ++_refreshRevision;
+    final result = await AsyncValue.guard(
       () => ref.read(documentsRepositoryProvider).list(),
     );
+    if (ref.mounted && revision == _refreshRevision) state = result;
   }
 
   /// See [DocumentsRepository.import].

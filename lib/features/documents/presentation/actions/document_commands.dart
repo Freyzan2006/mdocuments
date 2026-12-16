@@ -48,7 +48,7 @@ abstract final class DocumentCommands {
   static Future<void> importAndOpen(BuildContext context, WidgetRef ref) async {
     final file = await _pickAndImport(context, ref);
     if (file == null || !context.mounted) return;
-    await open(context, ref, file);
+    await open(context, file);
   }
 
   static Future<DocumentFile?> _pickAndImport(
@@ -87,12 +87,9 @@ abstract final class DocumentCommands {
         AppNavDestination.documents;
   }
 
-  static Future<void> open(
-    BuildContext context,
-    WidgetRef ref,
-    DocumentFile file,
-  ) async {
-    await ref.read(recentlyOpenedProvider.notifier).markOpened(file.path);
+  static Future<void> open(BuildContext context, DocumentFile file) async {
+    final providers = ProviderScope.containerOf(context, listen: false);
+    await providers.read(recentlyOpenedProvider.notifier).markOpened(file.path);
     if (!context.mounted) return;
 
     if (!file.type.isSupported) {

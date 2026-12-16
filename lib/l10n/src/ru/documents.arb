@@ -1,4 +1,13 @@
 {
+  "documentConversionPdfHint": "Текст в Word можно редактировать. Сложная вёрстка может измениться.",
+  "documentConversionNeedsOcr": "В PDF не найден текст. Для сканов нужно распознавание.",
+  "documentConversionProtectedPdf": "Этот PDF защищён.",
+  "documentConvertAction": "Конвертировать",
+  "documentConversionCreate": "Создать {format}",
+  "documentConversionProgress": "Конвертация документа…",
+  "documentConversionDone": "Документ сохранён",
+  "documentConversionError": "Не удалось конвертировать документ",
+  "documentConversionOpen": "Открыть",
   "documentsTitle": "Документы",
   "documentsSearchHint": "Поиск по названию…",
   "filterAll": "Все",

@@ -96,7 +96,7 @@ class LibraryDownloadsListener extends ConsumerWidget {
               description: Text(document.name),
               action: AppToastAction(
                 label: l10n.libraryOpen,
-                onPressed: () => DocumentCommands.open(context, ref, document),
+                onPressed: () => DocumentCommands.open(context, document),
               ),
             );
           } else if (download.status == LibraryDownloadStatus.failed) {

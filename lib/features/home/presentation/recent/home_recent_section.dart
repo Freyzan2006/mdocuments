@@ -45,7 +45,7 @@ class HomeRecentSection extends ConsumerWidget {
                       index: index,
                       child: DocumentCompactCard(
                         file: file,
-                        onTap: () => DocumentCommands.open(context, ref, file),
+                        onTap: () => DocumentCommands.open(context, file),
                       ),
                     ),
                 ],
