@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,30 +101,30 @@ void main() {
     addTearDown(() => directory.deleteSync(recursive: true));
     final source = File('${directory.path}/notes.md')
       ..writeAsStringSync(
-        '# Preview heading\n\n${'A paragraph.\n\n' * 400}\n# End of file',
+        '# Preview heading\n\n'
+        '#### Small heading\n\n'
+        '- [x] Done\n\n'
+        '| Header |\n| --- |\n| Cell |\n\n'
+        "${'A paragraph.\n\n' * 400}\n# End of file",
       );
     final file = testDocuments.first.copyWith(
       path: source.path,
       type: DocumentType.markdown,
     );
 
-    await tester.runAsync(() async {
-      await pumpTestApp(
-        tester,
-        ProviderScope(
-          overrides: [
-            settingsProvider.overrideWith(
-              () => _Settings(DocumentPreviews.show),
-            ),
-          ],
-          child: Center(
-            child: SizedBox(
-              width: 104,
-              child: AppPageThumbnail(image: DocumentThumbnail.of(file)),
-            ),
-          ),
+    final preview = ProviderScope(
+      overrides: [
+        settingsProvider.overrideWith(() => _Settings(DocumentPreviews.show)),
+      ],
+      child: Center(
+        child: SizedBox(
+          width: 104,
+          child: AppPageThumbnail(image: DocumentThumbnail.of(file)),
         ),
-      );
+      ),
+    );
+    await tester.runAsync(() async {
+      await pumpTestApp(tester, preview);
       final builder = tester.widget<FutureBuilder<String>>(
         find.byType(FutureBuilder<String>),
       );
@@ -135,5 +135,22 @@ void main() {
     expect(find.text('Preview heading', findRichText: true), findsOneWidget);
     final markdown = tester.widget<MarkdownBody>(find.byType(MarkdownBody));
     expect(markdown.data, isNot(contains('End of file')));
+
+    for (final brightness in [Brightness.dark, Brightness.light]) {
+      await pumpTestApp(tester, preview, brightness: brightness);
+      await tester.pumpAndSettle();
+      final palette = AppPalette.of(brightness);
+      final style = tester
+          .widget<MarkdownBody>(find.byType(MarkdownBody))
+          .styleSheet!;
+      expect(style.h4?.color, palette.ink);
+      expect(style.tableHead?.color, palette.ink);
+      expect(style.tableBody?.color, palette.ink);
+      expect(style.code?.backgroundColor, palette.shade);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.check_box)).color,
+        palette.ink2,
+      );
+    }
   });
 }

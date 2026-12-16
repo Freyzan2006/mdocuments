@@ -100,40 +100,42 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
       _scheduleRestore();
       final palette = context.tokens.palette;
 
-      return ColoredBox(
-        color: palette.paper,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onBackgroundTap,
-          child: NotificationListener<ScrollMetricsNotification>(
-            onNotification: (notification) {
-              if (_restoreScheduled && notification.depth == 0) {
-                _controller.updatePosition();
-              }
-              return false;
-            },
-            child: Scrollbar(
-              controller: _scroll,
-              child: SingleChildScrollView(
+      return MarkdownScrollbars(
+        child: ColoredBox(
+          color: palette.paper,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onBackgroundTap,
+            child: NotificationListener<ScrollMetricsNotification>(
+              onNotification: (notification) {
+                if (_restoreScheduled && notification.depth == 0) {
+                  _controller.updatePosition();
+                }
+                return false;
+              },
+              child: Scrollbar(
                 controller: _scroll,
-                padding: EdgeInsets.fromLTRB(
-                  AppSpacing.xl,
-                  AppHeader.height + MediaQuery.paddingOf(context).top,
-                  AppSpacing.xl,
-                  AppSpacing.xl4 +
-                      AppSpacing.xl2 +
-                      MediaQuery.paddingOf(context).bottom,
-                ),
-                child: Center(
-                  child: SizedBox(
-                    width: 720,
-                    child: DocumentSelectionArea(
-                      buildContextMenu: widget.buildContextMenu,
-                      child: MarkdownBody(
-                        data: content,
-                        styleSheet: markdownDocumentStyle(context),
-                        onTapLink: _openLink,
-                        imageBuilder: markdownImageDescription,
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppHeader.height + MediaQuery.paddingOf(context).top,
+                    AppSpacing.xl,
+                    AppSpacing.xl4 +
+                        AppSpacing.xl2 +
+                        MediaQuery.paddingOf(context).bottom,
+                  ),
+                  child: Center(
+                    child: SizedBox(
+                      width: 720,
+                      child: DocumentSelectionArea(
+                        buildContextMenu: widget.buildContextMenu,
+                        child: MarkdownBody(
+                          data: content,
+                          styleSheet: markdownDocumentStyle(context),
+                          onTapLink: _openLink,
+                          imageBuilder: markdownImageDescription,
+                        ),
                       ),
                     ),
                   ),

@@ -54,25 +54,27 @@ class _MarkdownFirstPageState extends State<_MarkdownFirstPage> {
         return const SizedBox.shrink();
       }
 
-      return ExcludeSemantics(
-        child: IgnorePointer(
-          child: FittedBox(
-            fit: BoxFit.cover,
-            alignment: Alignment.topLeft,
-            clipBehavior: Clip.hardEdge,
-            child: SizedBox(
-              width: _pageWidth,
-              height: _pageWidth / AppPageRatio.widthToHeight,
-              child: ColoredBox(
-                color: context.tokens.palette.sheet,
-                child: SingleChildScrollView(
-                  primary: false,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-                  child: MarkdownBody(
-                    data: excerpt,
-                    styleSheet: markdownDocumentStyle(context),
-                    imageBuilder: markdownImageDescription,
+      return MarkdownScrollbars(
+        child: ExcludeSemantics(
+          child: IgnorePointer(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              alignment: Alignment.topLeft,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: _pageWidth,
+                height: _pageWidth / AppPageRatio.widthToHeight,
+                child: ColoredBox(
+                  color: context.tokens.palette.sheet,
+                  child: SingleChildScrollView(
+                    primary: false,
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
+                    child: MarkdownBody(
+                      data: excerpt,
+                      styleSheet: markdownDocumentStyle(context),
+                      imageBuilder: markdownImageDescription,
+                    ),
                   ),
                 ),
               ),
