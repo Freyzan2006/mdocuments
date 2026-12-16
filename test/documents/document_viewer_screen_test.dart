@@ -12,6 +12,7 @@ import 'package:reader_documents/features/documents/data/models/document_file.da
 import 'package:reader_documents/features/documents/data/repositories/reading_offset_repository.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_context_menu.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_bottom_bar.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_header_overlay.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -119,6 +120,28 @@ void main() {
     expect(find.byType(SelectionArea), findsOneWidget);
     expect(find.byType(DocumentPageScrubber), findsNothing);
 
+    final bars = find.byType(DocumentViewerHeaderOverlay);
+    final selection = tester.getRect(find.byType(SelectionArea));
+    final paragraph = find.text('Paragraph 1', findRichText: true);
+    final blank = Offset(selection.right - 4, tester.getCenter(paragraph).dy);
+
+    await tester.tapAt(Offset(selection.left / 2, blank.dy));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<DocumentViewerHeaderOverlay>(bars)
+          .map((bar) => bar.visible),
+      [false, false],
+    );
+    await tester.tapAt(blank);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<DocumentViewerHeaderOverlay>(bars)
+          .map((bar) => bar.visible),
+      [true, true],
+    );
+
     String? copied;
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -131,7 +154,6 @@ void main() {
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
 
-    final paragraph = find.text('Paragraph 1', findRichText: true);
     await tester.longPressAt(
       tester.getTopLeft(paragraph) + const Offset(20, 8),
     );

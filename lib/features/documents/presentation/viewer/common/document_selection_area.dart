@@ -12,17 +12,20 @@ class DocumentSelectionArea extends StatefulWidget {
   const DocumentSelectionArea({
     required this.buildContextMenu,
     required this.child,
+    this.onBackgroundTap,
     super.key,
   });
 
   final DocumentContextMenuBuilder buildContextMenu;
   final Widget child;
+  final VoidCallback? onBackgroundTap;
 
   @override
   State<DocumentSelectionArea> createState() => _DocumentSelectionAreaState();
 }
 
 class _DocumentSelectionAreaState extends State<DocumentSelectionArea> {
+  final _selectionArea = GlobalKey<SelectionAreaState>();
   final _controls = AppTextSelectionControls();
   String _text = '';
   bool _allSelected = false;
@@ -30,6 +33,13 @@ class _DocumentSelectionAreaState extends State<DocumentSelectionArea> {
   void _onSelectionChanged(SelectedContent? content) {
     _text = content?.plainText ?? '';
     _allSelected = false;
+  }
+
+  void _onBackgroundTap() {
+    final region = _selectionArea.currentState?.selectableRegion;
+    region?.hideToolbar();
+    region?.clearSelection();
+    widget.onBackgroundTap?.call();
   }
 
   void _selectAll(SelectableRegionState region) {
@@ -70,10 +80,25 @@ class _DocumentSelectionAreaState extends State<DocumentSelectionArea> {
 
   @override
   Widget build(BuildContext context) => SelectionArea(
+    key: _selectionArea,
     selectionControls: _controls,
     onSelectionChanged: _onSelectionChanged,
     contextMenuBuilder: _buildMenu,
-    child: widget.child,
+    child: widget.onBackgroundTap == null
+        ? widget.child
+        : Stack(
+            children: [
+              // Let blank space receive taps without covering text or links.
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: _onBackgroundTap,
+                ),
+              ),
+              widget.child,
+            ],
+          ),
   );
 }
 

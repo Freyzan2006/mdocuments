@@ -131,6 +131,7 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
                       width: 720,
                       child: DocumentSelectionArea(
                         buildContextMenu: widget.buildContextMenu,
+                        onBackgroundTap: widget.onBackgroundTap,
                         child: MarkdownBody(
                           data: content,
                           builders: {'pre': MarkdownCodeBlockBuilder()},
