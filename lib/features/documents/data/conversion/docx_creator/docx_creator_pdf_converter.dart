@@ -10,7 +10,7 @@ import 'font_substitution.dart';
 final class DocxCreatorPdfConverter implements PdfConverter {
   const DocxCreatorPdfConverter({this.fonts = const SubstituteFonts.none()});
 
-  static const pipelineId = 'docx_creator-1.4.0-v4';
+  static const pipelineId = 'docx_creator-1.4.0-v5';
 
   final SubstituteFonts fonts;
 

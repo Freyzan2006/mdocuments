@@ -14,8 +14,9 @@ Uint8List prepareDocxForPdf(Uint8List docx) {
       'word/numbering.xml' when file.isFile => _normalizeSymbolBullets(
         utf8.decode(file.content),
       ),
-      final name when file.isFile && _storyPart.hasMatch(name) => _splitRuns(
+      final name when file.isFile && _storyPart.hasMatch(name) => _prepareStory(
         utf8.decode(file.content),
+        noteTag: _noteTags[name],
       ),
       _ => null,
     };
@@ -35,6 +36,15 @@ final _storyPart = RegExp(
 );
 
 const _ignored = {'rPr', 'lastRenderedPageBreak'};
+const _noteTags = {
+  'word/footnotes.xml': 'w:footnote',
+  'word/endnotes.xml': 'w:endnote',
+};
+const _noteSeparatorTypes = {
+  'separator',
+  'continuationSeparator',
+  'continuationNotice',
+};
 
 String? _normalizeSymbolBullets(String source) {
   final document = XmlDocument.parse(source);
@@ -58,15 +68,25 @@ String? _normalizeSymbolBullets(String source) {
   return changed ? document.toXmlString() : null;
 }
 
-// docx_creator maps one run to one inline, dropping text that shares a run
-// with a break, a tab or another w:t.
-String? _splitRuns(String source) {
+String? _prepareStory(String source, {String? noteTag}) {
   final document = XmlDocument.parse(source);
+  var changed = false;
+  if (noteTag != null) {
+    // The PDF exporter treats each note record as content, even separators.
+    for (final note in document.rootElement.findElements(noteTag).toList()) {
+      if (_noteSeparatorTypes.contains(note.getAttribute('w:type'))) {
+        note.remove();
+        changed = true;
+      }
+    }
+  }
+
+  // docx_creator maps one run to one inline, dropping text that shares a run
+  // with a break, a tab or another w:t.
   final runs = document.descendants
       .whereType<XmlElement>()
       .where((e) => e.name.local == 'r' && e.name.prefix == 'w')
       .toList();
-  var changed = false;
   for (final run in runs) {
     final properties = run.getElement('w:rPr');
     final content = [
