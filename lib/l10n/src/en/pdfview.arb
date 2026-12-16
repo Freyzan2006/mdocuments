@@ -2,6 +2,7 @@
   "pdfErrorGeneric": "Couldn't open this document",
   "pdfErrorPasswordProtected": "This document is password protected",
   "goBack": "Go back",
+  "codeCopyConfirmed": "Copied",
   "contextMenuCopy": "Copy",
   "contextMenuSelectAll": "Select All",
   "aiTextCopiedTitle": "Text copied",

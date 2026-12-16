@@ -307,6 +307,27 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Copy'));
     await tester.pumpAndSettle();
     expect(copied, source);
+    final confirmed = find.widgetWithText(AppButton, 'Copied');
+    expect(confirmed, findsOneWidget);
+    expect(
+      find.descendant(of: confirmed, matching: find.byIcon(AppIcons.check)),
+      findsOneWidget,
+    );
+
+    // A second copy restarts the confirmation timer.
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.tap(confirmed);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(confirmed, findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 800));
+    final idle = find.widgetWithText(AppButton, 'Copy');
+    expect(idle, findsOneWidget);
+    expect(
+      find.descendant(of: idle, matching: find.byIcon(AppIcons.copy)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('long source lines still scroll horizontally', (tester) async {
