@@ -18,9 +18,6 @@ final class DjvuDocumentThumbnailEngine implements DocumentThumbnailEngine {
   static const _performanceWidth = 160;
 
   @override
-  bool supports(DocumentType type) => type == DocumentType.djvu;
-
-  @override
   Widget build(BuildContext context, DocumentFile file, {bool preview = true}) {
     final width = context.tokens.graphics == GraphicsMode.quality
         ? _qualityWidth

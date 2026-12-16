@@ -1,16 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/features/settings/data/app_settings.dart';
 
-import 'thumbnail/converted_pdf_thumbnail_engine.dart';
-import 'thumbnail/djvu_document_thumbnail_engine.dart';
+import '../format/document_format_registry.dart';
 import 'thumbnail/document_thumbnail_engine.dart';
-import 'thumbnail/document_thumbnail_registry.dart';
-import 'thumbnail/pdf_document_thumbnail_engine.dart';
+
+final documentThumbnailEngineProvider =
+    Provider.family<DocumentThumbnailEngine, DocumentType>(
+      (ref, type) => DocumentFormatRegistry.forType(type).preview,
+    );
 
 @immutable
 final class DocumentPageHeroTag {
@@ -29,37 +30,20 @@ final class DocumentPageHeroTag {
 class DocumentThumbnail extends ConsumerWidget {
   const DocumentThumbnail._({
     required this.file,
-    required this.engine,
     required this.preview,
     super.key,
   });
 
-  static DocumentThumbnailRegistry registry = DocumentThumbnailRegistry([
-    const PdfDocumentThumbnailEngine(),
-    ConvertedPdfThumbnailEngine(
-      type: DocumentType.docx,
-      projection: (context) => ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(docxPdfProjectionProvider),
-      pdf: const PdfDocumentThumbnailEngine(),
-    ),
-    const DjvuDocumentThumbnailEngine(),
-  ]);
-
-  static Widget? of(DocumentFile file, {bool preview = true}) {
-    final engine = registry.engineFor(file.type);
-    if (engine == null) return null;
+  static Widget of(DocumentFile file, {bool preview = true}) {
+    if (!file.type.isSupported) return const SizedBox.shrink();
     return DocumentThumbnail._(
-      key: ValueKey('${file.path}:$preview'),
+      key: ValueKey((file.path, file.modifiedAt, file.sizeBytes, preview)),
       file: file,
-      engine: engine,
       preview: preview,
     );
   }
 
   final DocumentFile file;
-  final DocumentThumbnailEngine engine;
   final bool preview;
 
   @override
@@ -74,6 +58,7 @@ class DocumentThumbnail extends ConsumerWidget {
     if (!previews.enabled(context.tokens.graphics)) {
       return const SizedBox.shrink();
     }
+    final engine = ref.watch(documentThumbnailEngineProvider(file.type));
     return engine.build(context, file, preview: preview);
   }
 }

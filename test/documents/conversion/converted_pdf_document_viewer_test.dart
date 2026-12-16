@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/converted/converted_pdf_document_viewer.dart';
-import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_factory.dart';
+import 'package:reader_documents/features/documents/presentation/format/document_format_registry.dart';
 
 import '../../helpers/test_app.dart';
 
@@ -53,7 +53,7 @@ void main() {
   });
 
   test('factory renders DOCX through its PDF projection', () {
-    final viewer = DocumentViewerFactory.build(
+    final viewer = DocumentFormatRegistry.forType(_file.type).buildViewer((
       file: _file,
       initialPageNumber: 1,
       initialReadingFraction: 0,
@@ -68,7 +68,7 @@ void main() {
       buildErrorBanner: _errorBanner,
       buildLoadingBanner: (_) => const SizedBox.shrink(),
       docxPdfProjection: _FailingProjection(),
-    );
+    ));
 
     expect(viewer, isA<ConvertedPdfDocumentViewer>());
   });
