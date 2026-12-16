@@ -71,12 +71,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final dir = Directory.systemTemp.createTempSync('markdown_viewer_test');
     addTearDown(() => dir.deleteSync(recursive: true));
+    const example = "void main() {\n  print('Hello');\n}";
     final markdown = File('${dir.path}/notes.md')
       ..writeAsStringSync(
         [
           '# Markdown heading',
           '',
           ...List.generate(100, (index) => 'Paragraph ${index + 1}\n'),
+          '```dart\n$example\n```',
         ].join('\n'),
       );
     final file = DocumentFile(
@@ -141,7 +143,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Select All'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Copy'));
+    await tester.tap(find.widgetWithText(DocumentContextMenuButton, 'Copy'));
     await tester.pumpAndSettle();
     expect(copied, contains('Markdown heading'));
     expect(copied, contains('Paragraph 100'));
@@ -164,6 +166,23 @@ void main() {
     await tester.tapAt(Offset(track.right - 1, track.center.dy));
     await tester.pumpAndSettle();
     expect(position.pixels, closeTo(position.maxScrollExtent, 0.001));
+
+    final code = find.text(example, findRichText: true);
+    final syntax = tester.widget<RichText>(code).text;
+    final bodyColor = tester.element(code).tokens.palette.ink;
+    Iterable<Color> colors(InlineSpan span) sync* {
+      if (span.style?.color case final color?) yield color;
+      if (span is TextSpan) {
+        for (final child in span.children ?? const <InlineSpan>[]) {
+          yield* colors(child);
+        }
+      }
+    }
+
+    expect(colors(syntax).any((color) => color != bodyColor), isTrue);
+    await tester.tap(find.widgetWithText(AppButton, 'Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, '$example\n');
 
     await tester.tapAt(track.center);
     await tester.pumpAndSettle();

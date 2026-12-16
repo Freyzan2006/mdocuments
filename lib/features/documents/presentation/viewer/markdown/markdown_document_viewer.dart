@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../common/document_selection_area.dart';
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
+import 'markdown_code_block.dart';
 import 'markdown_document_style.dart';
 
 class MarkdownDocumentViewer extends StatefulWidget {
@@ -132,6 +133,7 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
                         buildContextMenu: widget.buildContextMenu,
                         child: MarkdownBody(
                           data: content,
+                          builders: {'pre': MarkdownCodeBlockBuilder()},
                           styleSheet: markdownDocumentStyle(context),
                           onTapLink: _openLink,
                           imageBuilder: markdownImageDescription,

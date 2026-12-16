@@ -6,6 +6,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 
+import '../../viewer/markdown/markdown_code_block.dart';
 import '../../viewer/markdown/markdown_document_style.dart';
 import 'document_thumbnail_engine.dart';
 
@@ -72,6 +73,9 @@ class _MarkdownFirstPageState extends State<_MarkdownFirstPage> {
                     padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
                     child: MarkdownBody(
                       data: excerpt,
+                      builders: {
+                        'pre': MarkdownCodeBlockBuilder(showCopyButton: false),
+                      },
                       styleSheet: markdownDocumentStyle(context),
                       imageBuilder: markdownImageDescription,
                     ),
