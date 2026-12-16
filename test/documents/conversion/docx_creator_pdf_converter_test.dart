@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:docx_creator/docx_creator.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/data/conversion/docx_creator/docx_creator_pdf_converter.dart';
@@ -23,6 +25,20 @@ String _textOf(DocxNode node) => switch (node) {
   _ => '',
 };
 
+Uint8List _docxWithEndnotes({required bool hasRealNote}) {
+  final source = File('test/fixtures/docx/lists.docx').readAsBytesSync();
+  final archive = ZipDecoder().decodeBytes(source);
+  final notes =
+      '''
+<w:endnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:endnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:endnote>
+  <w:endnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:endnote>
+  ${hasRealNote ? '<w:endnote w:id="1"><w:p><w:r><w:t>Saved note</w:t></w:r></w:p></w:endnote>' : ''}
+</w:endnotes>''';
+  archive.addFile(ArchiveFile.bytes('word/endnotes.xml', utf8.encode(notes)));
+  return Uint8List.fromList(ZipEncoder().encode(archive));
+}
+
 void main() {
   Future<String> pdfText(String fixture) async {
     final source = File('test/fixtures/docx/$fixture.docx').readAsBytesSync();
@@ -37,6 +53,31 @@ void main() {
     expect(text, contains('Before tab'));
     expect(text, contains('after tab'));
   });
+
+  for (final hasRealNote in [false, true]) {
+    test(
+      'endnote separators are skipped with hasRealNote=$hasRealNote',
+      () async {
+        final pdf = await const DocxCreatorPdfConverter().toPdf(
+          _docxWithEndnotes(hasRealNote: hasRealNote),
+        );
+        final document = await PdfReader.loadFromBytes(pdf);
+        final text = document.elements.map(_textOf).join(' ');
+        expect(document.pageCount, hasRealNote ? 2 : 1);
+        expect(
+          text,
+          hasRealNote ? contains('Endnotes') : isNot(contains('Endnotes')),
+        );
+        expect(
+          text,
+          hasRealNote
+              ? contains('1. Saved note')
+              : isNot(contains('Saved note')),
+        );
+        expect(text, isNot(contains('-1.')));
+      },
+    );
+  }
 
   test(
     'legacy Symbol bullets render as dots alongside numbered lists',
