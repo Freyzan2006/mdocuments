@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:reader_documents/features/documents/application/documents_provid
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/repositories/reading_offset_repository.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/common/document_context_menu.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_bottom_bar.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,6 +115,36 @@ void main() {
     expect(find.text('Markdown heading', findRichText: true), findsOneWidget);
     expect(find.byType(SelectionArea), findsOneWidget);
     expect(find.byType(DocumentPageScrubber), findsNothing);
+
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    final paragraph = find.text('Paragraph 1', findRichText: true);
+    await tester.longPressAt(
+      tester.getTopLeft(paragraph) + const Offset(20, 8),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentContextMenu), findsOneWidget);
+    expect(find.text('Highlight'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, contains('Markdown heading'));
+    expect(copied, contains('Paragraph 100'));
+    expect(find.byType(DocumentContextMenu), findsNothing);
 
     final scrollable = find.ancestor(
       of: body,

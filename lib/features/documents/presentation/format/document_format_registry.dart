@@ -92,6 +92,7 @@ abstract final class DocumentFormatRegistry {
         onReadingFractionChanged: options.onReadingFractionChanged,
         onReady: options.onReady,
         onBackgroundTap: options.onBackgroundTap,
+        buildContextMenu: options.buildContextMenu,
         buildErrorBanner: options.buildErrorBanner,
         buildLoadingBanner: options.buildLoadingBanner,
       );

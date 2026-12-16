@@ -7,6 +7,7 @@ import 'package:reader_documents/features/documents/data/models/document_file.da
 import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../common/document_selection_area.dart';
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
 import 'markdown_document_style.dart';
@@ -18,6 +19,7 @@ class MarkdownDocumentViewer extends StatefulWidget {
     required this.onReadingFractionChanged,
     required this.onReady,
     required this.onBackgroundTap,
+    required this.buildContextMenu,
     required this.buildErrorBanner,
     required this.buildLoadingBanner,
     super.key,
@@ -28,6 +30,7 @@ class MarkdownDocumentViewer extends StatefulWidget {
   final ValueChanged<double> onReadingFractionChanged;
   final ValueChanged<DocumentViewerController> onReady;
   final DocumentBackgroundTapHandler onBackgroundTap;
+  final DocumentContextMenuBuilder buildContextMenu;
   final DocumentErrorBannerBuilder buildErrorBanner;
   final DocumentLoadingBannerBuilder buildLoadingBanner;
 
@@ -118,7 +121,8 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
               child: Center(
                 child: SizedBox(
                   width: 720,
-                  child: SelectionArea(
+                  child: DocumentSelectionArea(
+                    buildContextMenu: widget.buildContextMenu,
                     child: MarkdownBody(
                       data: content,
                       styleSheet: markdownDocumentStyle(context),
