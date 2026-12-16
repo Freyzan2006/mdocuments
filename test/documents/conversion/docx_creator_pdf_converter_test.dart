@@ -54,6 +54,30 @@ void main() {
     expect(text, contains('after tab'));
   });
 
+  test('a standalone hard page break starts a new PDF page', () async {
+    final source = File('test/fixtures/docx/lists.docx').readAsBytesSync();
+    final archive = ZipDecoder().decodeBytes(source);
+    final document = utf8.decode(
+      archive.findFile('word/document.xml')!.content,
+    );
+    final withBreak = document.replaceFirst(
+      '<w:body>',
+      '<w:body>'
+          '<w:p><w:r><w:t>Cover title</w:t></w:r></w:p>'
+          '<w:p><w:r><w:lastRenderedPageBreak/><w:br w:type="page"/></w:r></w:p>',
+    );
+    archive.addFile(
+      ArchiveFile.bytes('word/document.xml', utf8.encode(withBreak)),
+    );
+    final input = Uint8List.fromList(ZipEncoder().encode(archive));
+    final pdf = await const DocxCreatorPdfConverter().toPdf(input);
+    final rendered = await PdfReader.loadFromBytes(pdf);
+    final text = rendered.elements.map(_textOf).join(' ');
+    expect(rendered.pageCount, 2);
+    expect(text, contains('Cover title'));
+    expect(text, contains('1. First'));
+  });
+
   for (final hasRealNote in [false, true]) {
     test(
       'endnote separators are skipped with hasRealNote=$hasRealNote',
@@ -137,5 +161,37 @@ void main() {
     final pdf = await const IsolatePdfConverter(DocxCreatorPdfConverter())
         .toPdf(source);
     expect(utf8.decode(pdf.sublist(0, 5)), '%PDF-');
+  });
+
+  test('a Latin title inherits its paragraph font beside an East Asian font', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const namespace =
+        'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    final source = File('test/fixtures/docx/lists.docx').readAsBytesSync();
+    final archive = ZipDecoder().decodeBytes(source);
+    archive.addFile(
+      ArchiveFile.bytes(
+        'word/styles.xml',
+        utf8.encode(
+          '<w:styles xmlns:w="$namespace"><w:style w:type="paragraph" '
+          'w:styleId="a" w:default="1"><w:rPr><w:rFonts w:ascii="Times New Roman"/>'
+          '</w:rPr></w:style></w:styles>',
+        ),
+      ),
+    );
+    archive.addFile(
+      ArchiveFile.bytes(
+        'word/document.xml',
+        utf8.encode(
+          '<w:document xmlns:w="$namespace"><w:body><w:p><w:r><w:rPr>'
+          '<w:rFonts w:eastAsia="Calibri"/><w:b/></w:rPr><w:t>Cover title</w:t>'
+          '</w:r></w:p></w:body></w:document>',
+        ),
+      ),
+    );
+    final fonts = await const AssetFontLibrary().load();
+    final pdf = await DocxCreatorPdfConverter(fonts: fonts)
+        .toPdf(Uint8List.fromList(ZipEncoder().encode(archive)));
+    expect(latin1.decode(pdf), contains('/substitute-serif-bold'));
   });
 }
