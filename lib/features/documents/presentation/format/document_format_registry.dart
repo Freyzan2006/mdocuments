@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
-import 'package:reader_documents/features/documents/data/source_code_text.dart';
+import 'package:reader_documents/features/documents/data/models/source_code_language.dart';
 
 import '../list/thumbnail/converted_pdf_thumbnail_engine.dart';
 import '../list/thumbnail/djvu_document_thumbnail_engine.dart';
@@ -109,7 +109,7 @@ abstract final class DocumentFormatRegistry {
   static Widget _sourceCodePreview(DocumentFile file, String content) =>
       SourceCodeView(
         source: content,
-        language: sourceCodeLanguage(file.name),
+        language: SourceCodeLanguage.fromPath(file.name)?.syntaxId,
         preview: true,
       );
 
@@ -129,7 +129,7 @@ abstract final class DocumentFormatRegistry {
     contentWidth: double.infinity,
     buildContent: (_, content) => SourceCodeView(
       source: content,
-      language: sourceCodeLanguage(options.file.name),
+      language: SourceCodeLanguage.fromPath(options.file.name)?.syntaxId,
     ),
   );
 

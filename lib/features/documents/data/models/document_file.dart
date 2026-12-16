@@ -1,69 +1,22 @@
 import 'package:path/path.dart' as p;
 
+import 'source_code_language.dart';
+
 /// The formats that can be imported and opened in the document reader.
 enum DocumentType {
   pdf('PDF', ['pdf']),
   docx('DOCX', ['docx']),
   djvu('DjVu', ['djvu']),
   markdown('Markdown', ['md', 'markdown'], isContinuous: true),
-  sourceCode('Code', [
-    'ts',
-    'tsx',
-    'js',
-    'jsx',
-    'mjs',
-    'cjs',
-    'rs',
-    'dart',
-    'py',
-    'pyw',
-    'kt',
-    'kts',
-    'java',
-    'go',
-    'c',
-    'h',
-    'cpp',
-    'cc',
-    'cxx',
-    'hpp',
-    'cs',
-    'swift',
-    'rb',
-    'php',
-    'lua',
-    'r',
-    'sh',
-    'bash',
-    'zsh',
-    'fish',
-    'ps1',
-    'sql',
-    'html',
-    'htm',
-    'css',
-    'scss',
-    'json',
-    'jsonc',
-    'yaml',
-    'yml',
-    'toml',
-    'xml',
-    'svg',
-    'ini',
-    'conf',
-    'gradle',
-    'vue',
-    'svelte',
-    'txt',
-    'log',
-  ], isContinuous: true),
+  sourceCode('Code', [], isContinuous: true),
   other('Other', []);
 
-  const DocumentType(this.label, this.extensions, {this.isContinuous = false});
+  const DocumentType(this.label, this._extensions, {this.isContinuous = false});
 
   final String label;
-  final List<String> extensions;
+  final List<String> _extensions;
+  List<String> get extensions =>
+      this == sourceCode ? SourceCodeLanguage.extensions : _extensions;
   final bool isContinuous;
 
   bool get isSupported => extensions.isNotEmpty;

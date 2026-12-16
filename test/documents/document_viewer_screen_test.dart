@@ -259,6 +259,7 @@ void main() {
     });
     await tester.pumpAndSettle();
 
+    expect(find.text('Code · Rust'), findsOneWidget);
     expect(find.byType(SourceCodeView), findsOneWidget);
     expect(find.text('1\n2\n3'), findsOneWidget);
     expect(find.byType(MarkdownBody), findsNothing);

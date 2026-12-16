@@ -4,6 +4,7 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/document_conversion.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/models/source_code_language.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../actions/document_commands.dart';
@@ -36,6 +37,12 @@ class DocumentViewerToolbar extends ConsumerWidget {
   final VoidCallback? onExportNotes;
 
   String _meta(AppLocalizations l10n) {
+    if (file.type == DocumentType.sourceCode) {
+      final language = SourceCodeLanguage.fromPath(file.name)?.label;
+      return language == null
+          ? file.type.label
+          : '${file.type.label} · $language';
+    }
     final pages = viewerController?.pageNavigation;
     return pages != null
         ? '${file.type.label} · ${l10n.pageCountShort(pages.pageCount)}'
