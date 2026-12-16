@@ -78,6 +78,47 @@ void main() {
     expect(text, contains('1. First'));
   });
 
+  for (final centered in [true, false]) {
+    test(
+      'only a centered cover caption can reclaim empty spacing ($centered)',
+      () async {
+        final source = File('test/fixtures/docx/lists.docx').readAsBytesSync();
+        final archive = ZipDecoder().decodeBytes(source);
+        const namespace =
+            'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+        const spacer =
+            '<w:p><w:pPr><w:spacing w:line="640" w:lineRule="exact" '
+            'w:before="0" w:after="0"/></w:pPr></w:p>';
+        final document =
+            '''
+<w:document xmlns:w="$namespace"><w:body>
+  <w:p><w:r><w:t>Cover title</w:t></w:r></w:p>
+  ${spacer * 3}
+  <w:p><w:pPr><w:jc w:val="${centered ? 'center' : 'left'}"/></w:pPr>
+  <w:r><w:t>Cover</w:t></w:r><w:r><w:t xml:space="preserve"> 20</w:t></w:r><w:r><w:t>23</w:t></w:r></w:p>
+  $spacer
+  <w:p><w:r><w:br w:type="page"/></w:r></w:p>
+  <w:p><w:r><w:t>Main text</w:t></w:r></w:p>
+  <w:sectPr><w:pgSz w:w="8000" w:h="3200"/>
+  <w:pgMar w:top="400" w:bottom="400" w:left="400" w:right="400"/></w:sectPr>
+</w:body></w:document>''';
+        archive.addFile(
+          ArchiveFile.bytes('word/document.xml', utf8.encode(document)),
+        );
+        final pdf = await const DocxCreatorPdfConverter().toPdf(
+          Uint8List.fromList(ZipEncoder().encode(archive)),
+        );
+        final rendered = await PdfReader.loadFromBytes(pdf);
+        expect(rendered.pageCount, centered ? 2 : 3);
+        final caption = rendered
+            .extractTextForPage(centered ? 0 : 1)
+            .replaceAll(RegExp(r'\s'), '');
+        expect(caption, contains('Cover2023'));
+        expect(rendered.extractTextForPage(centered ? 1 : 2), contains('Main'));
+      },
+    );
+  }
+
   for (final hasRealNote in [false, true]) {
     test(
       'endnote separators are skipped with hasRealNote=$hasRealNote',
