@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'models/document_file.dart';
-import 'source_code_text.dart';
+import 'utf8_document_text.dart';
 
 typedef ValidateDocumentImport = Future<void> Function(
   DocumentType type,
@@ -13,7 +13,8 @@ typedef ValidateDocumentImport = Future<void> Function(
 abstract final class DocumentImportValidator {
   static Future<void> validate(DocumentType type, File stagedCopy) async {
     final validator = switch (type) {
-      DocumentType.sourceCode => validateSourceCodeText,
+      DocumentType.sourceCode ||
+      DocumentType.plainText => validateUtf8DocumentText,
       DocumentType.pdf ||
       DocumentType.docx ||
       DocumentType.djvu ||

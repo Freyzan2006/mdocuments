@@ -1,5 +1,5 @@
 {
-  "invalidSourceCodeText": "Open a source file saved as UTF-8 text.",
+  "invalidUtf8DocumentText": "Choose a file saved as UTF-8 text.",
   "documentConversionPdfHint": "Word text will be editable. Complex layouts may change.",
   "documentConversionNeedsOcr": "This PDF has no extractable text. Scans require text recognition.",
   "documentConversionProtectedPdf": "This PDF is protected.",

@@ -39,7 +39,7 @@ enum SourceCodeLanguage {
   gradle('Gradle', 'groovy', ['gradle']),
   vue('Vue', 'xml', ['vue']),
   svelte('Svelte', 'xml', ['svelte']),
-  plainText(null, null, ['txt', 'log']);
+  plainText(null, null, ['log']);
 
   const SourceCodeLanguage(this.label, this.syntaxId, this._extensions);
 

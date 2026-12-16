@@ -47,7 +47,10 @@ abstract final class SharedDocumentIntake {
     ValueChanged<String>? onOpening,
   }) async {
     for (final item in media) {
-      if (!DocumentType.fromPath(item.path).isSupported) continue;
+      if (!DocumentType.fromPath(item.path).isSupported &&
+          item.mimeType != 'text/plain') {
+        continue;
+      }
       if (_handling) continue;
       if (!context.mounted) return false;
 

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -358,5 +359,56 @@ void main() {
     await tester.drag(scrollable, const Offset(-120, 0));
     await tester.pumpAndSettle();
     expect(position.pixels, greaterThan(0));
+  });
+
+  testWidgets('TXT opens as selectable text and wraps long lines', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view
+      ..physicalSize = const Size(320, 600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final dir = Directory.systemTemp.createTempSync('plain_text_viewer');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final content = '# Текст ${'длинная строка ' * 20}';
+    final source = File('${dir.path}/notes.txt')..writeAsStringSync(content);
+    final file = DocumentFile(
+      path: source.path,
+      name: 'notes.txt',
+      type: DocumentType.plainText,
+      sizeBytes: source.lengthSync(),
+      modifiedAt: DateTime(2026),
+    );
+    await tester.runAsync(() async {
+      await pumpTestApp(
+        tester,
+        DocumentViewerScreen(file: file),
+        wrapApp: (app) => ProviderScope(child: app),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester
+          .widget<FutureBuilder<String>>(find.byType(FutureBuilder<String>))
+          .future;
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('TXT'), findsOneWidget);
+    expect(find.byType(SelectionArea), findsOneWidget);
+    expect(find.byType(SourceCodeView), findsNothing);
+    expect(find.byType(MarkdownBody), findsNothing);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(content), matching: find.byType(RichText)),
+    );
+    expect(
+      paragraph
+          .getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: content.length),
+          )
+          .length,
+      greaterThan(1),
+    );
   });
 }

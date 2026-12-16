@@ -14,7 +14,7 @@ import 'package:reader_documents/features/documents/data/conversion/document_con
 import 'package:reader_documents/features/documents/data/conversion/file_converted_pdf_cache.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
-import 'package:reader_documents/features/documents/data/source_code_text.dart';
+import 'package:reader_documents/features/documents/data/utf8_document_text.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
 import 'package:reader_documents/features/documents/data/repositories/documents_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/highlights_repository.dart';
@@ -234,7 +234,7 @@ void main() {
           ..writeAsBytesSync([0x47, 0, 0x1f, 0xff]);
         await expectLater(
           repository.import(binary.path),
-          throwsA(isA<InvalidSourceCodeText>()),
+          throwsA(isA<InvalidUtf8DocumentText>()),
         );
         expect(
           (await repository.list()).map((file) => file.name),
@@ -262,6 +262,48 @@ void main() {
         await expectLater(rejecting.import(source.path), throwsFormatException);
         expect(await source.readAsString(), 'sample');
         expect(await Directory(library).list().toList(), isEmpty);
+      },
+    );
+
+    test(
+      'lists TXT separately from code and rejects non-text TXT files',
+      () async {
+        final plain = await write(
+          p.join(root.path, 'in', 'Notes.TXT'),
+          'Обычный текст',
+        );
+        final code = await write(
+          p.join(root.path, 'in', 'main.ts'),
+          'let value = 1;',
+        );
+
+        expect(
+          (await repository.import(plain.path)).type,
+          DocumentType.plainText,
+        );
+        expect(
+          (await repository.import(code.path)).type,
+          DocumentType.sourceCode,
+        );
+        final files = await repository.list();
+        expect(
+          {for (final file in files) file.name: file.type},
+          {
+            'Notes.TXT': DocumentType.plainText,
+            'main.ts': DocumentType.sourceCode,
+          },
+        );
+
+        final binary = File(p.join(root.path, 'in', 'invalid.txt'))
+          ..writeAsBytesSync([0, 0xff]);
+        await expectLater(
+          repository.import(binary.path),
+          throwsA(isA<InvalidUtf8DocumentText>()),
+        );
+        expect(
+          (await repository.list()).map((file) => file.name),
+          isNot(contains('invalid.txt')),
+        );
       },
     );
 

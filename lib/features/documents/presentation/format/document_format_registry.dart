@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
@@ -33,6 +34,10 @@ abstract final class DocumentFormatRegistry {
     DocumentType.djvu => const DocumentFormat(
       buildViewer: _djvuViewer,
       preview: DjvuDocumentThumbnailEngine(),
+    ),
+    DocumentType.plainText => const DocumentFormat(
+      buildViewer: _plainTextViewer,
+      preview: TextDocumentThumbnailEngine(buildContent: _plainTextPreview),
     ),
     DocumentType.markdown => const DocumentFormat(
       buildViewer: _markdownViewer,
@@ -102,6 +107,19 @@ abstract final class DocumentFormatRegistry {
     buildErrorBanner: options.buildErrorBanner,
     buildLoadingBanner: options.buildLoadingBanner,
   );
+
+  static Widget _plainTextBody(BuildContext context, String content) => Text(
+    content,
+    style: AppTextStyles.body.copyWith(color: context.tokens.palette.ink),
+  );
+
+  static Widget _plainTextPreview(DocumentFile file, String content) =>
+      Builder(builder: (context) => _plainTextBody(context, content));
+
+  static Widget _plainTextViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => _textViewer(options, buildContent: _plainTextBody);
 
   static Widget _markdownPreview(DocumentFile file, String content) =>
       MarkdownDocumentBody(content: content, preview: true);

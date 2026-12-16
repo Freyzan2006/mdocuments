@@ -7,6 +7,7 @@ enum DocumentType {
   pdf('PDF', ['pdf']),
   docx('DOCX', ['docx']),
   djvu('DjVu', ['djvu']),
+  plainText('TXT', ['txt'], isContinuous: true),
   markdown('Markdown', ['md', 'markdown'], isContinuous: true),
   sourceCode('Code', [], isContinuous: true),
   other('Other', []);

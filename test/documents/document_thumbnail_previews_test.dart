@@ -154,42 +154,46 @@ void main() {
     }
   });
 
-  testWidgets('source code preview shows file content without controls', (
-    tester,
-  ) async {
-    final dir = Directory.systemTemp.createTempSync('source_preview');
-    addTearDown(() => dir.deleteSync(recursive: true));
-    final code = File('${dir.path}/main.ts')
-      ..writeAsStringSync('const amount = 42;');
-    final file = testDocuments.first.copyWith(
-      path: code.path,
-      name: 'main.ts',
-      type: DocumentType.sourceCode,
-    );
-    await tester.runAsync(() async {
-      await pumpTestApp(
-        tester,
-        ProviderScope(
-          overrides: [
-            settingsProvider.overrideWith(
-              () => _Settings(DocumentPreviews.show),
-            ),
-          ],
-          child: Center(
-            child: SizedBox(
-              width: 104,
-              child: AppPageThumbnail(image: DocumentThumbnail.of(file)),
+  for (final (name, type, content) in const [
+    ('main.ts', DocumentType.sourceCode, 'const amount = 42;'),
+    ('notes.txt', DocumentType.plainText, '# A text note'),
+  ]) {
+    testWidgets('$name preview shows file content without controls', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('text_preview');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final code = File('${dir.path}/$name')..writeAsStringSync(content);
+      final file = testDocuments.first.copyWith(
+        path: code.path,
+        name: name,
+        type: type,
+      );
+      await tester.runAsync(() async {
+        await pumpTestApp(
+          tester,
+          ProviderScope(
+            overrides: [
+              settingsProvider.overrideWith(
+                () => _Settings(DocumentPreviews.show),
+              ),
+            ],
+            child: Center(
+              child: SizedBox(
+                width: 104,
+                child: AppPageThumbnail(image: DocumentThumbnail.of(file)),
+              ),
             ),
           ),
-        ),
-      );
-      await tester
-          .widget<FutureBuilder<String>>(find.byType(FutureBuilder<String>))
-          .future;
-    });
-    await tester.pumpAndSettle();
+        );
+        await tester
+            .widget<FutureBuilder<String>>(find.byType(FutureBuilder<String>))
+            .future;
+      });
+      await tester.pumpAndSettle();
 
-    expect(find.text('const amount = 42;', findRichText: true), findsOneWidget);
-    expect(find.widgetWithText(AppButton, 'Copy'), findsNothing);
-  });
+      expect(find.text(content, findRichText: true), findsOneWidget);
+      expect(find.widgetWithText(AppButton, 'Copy'), findsNothing);
+    });
+  }
 }

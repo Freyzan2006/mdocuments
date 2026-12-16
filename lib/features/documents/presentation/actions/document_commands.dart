@@ -9,7 +9,7 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
 import '../../data/models/document_file.dart';
-import '../../data/source_code_text.dart';
+import '../../data/utf8_document_text.dart';
 import '../favorites/favorites_screen.dart';
 import '../viewer/document_viewer_screen.dart';
 
@@ -65,13 +65,6 @@ abstract final class DocumentCommands {
     );
     final path = file?.path;
     if (path == null || !context.mounted) return null;
-    if (!DocumentType.fromPath(path).isSupported) {
-      AppToast.show(
-        context: context,
-        title: Text(AppLocalizations.of(context)!.unsupportedDocumentFormat),
-      );
-      return null;
-    }
     return importSelectedFile(context, ref, path);
   }
 
@@ -80,15 +73,22 @@ abstract final class DocumentCommands {
     WidgetRef ref,
     String path,
   ) async {
+    if (!DocumentType.fromPath(path).isSupported) {
+      AppToast.show(
+        context: context,
+        title: Text(AppLocalizations.of(context)!.unsupportedDocumentFormat),
+      );
+      return null;
+    }
     try {
       return await ref
           .read(documentsProvider.notifier)
           .import(path, consumeSource: true);
-    } on InvalidSourceCodeText {
+    } on InvalidUtf8DocumentText {
       if (context.mounted) {
         AppToast.show(
           context: context,
-          title: Text(AppLocalizations.of(context)!.invalidSourceCodeText),
+          title: Text(AppLocalizations.of(context)!.invalidUtf8DocumentText),
           variant: AppToastVariant.destructive,
         );
       }
