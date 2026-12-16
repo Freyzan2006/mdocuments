@@ -13,6 +13,7 @@ class TextDocumentViewer extends StatefulWidget {
   const TextDocumentViewer({
     required this.file,
     required this.buildContent,
+    this.readContent,
     this.contentWidth = 720,
     required this.initialReadingFraction,
     required this.onReadingFractionChanged,
@@ -26,6 +27,7 @@ class TextDocumentViewer extends StatefulWidget {
 
   final DocumentFile file;
   final Widget Function(BuildContext, String) buildContent;
+  final Future<String> Function(String path)? readContent;
   final double contentWidth;
   final double initialReadingFraction;
   final ValueChanged<double> onReadingFractionChanged;
@@ -42,7 +44,9 @@ class TextDocumentViewer extends StatefulWidget {
 class _TextDocumentViewerState extends State<TextDocumentViewer> {
   final _scroll = ScrollController(keepScrollOffset: false);
   late final _controller = _TextViewerController(_scroll);
-  late final Future<String> _content = File(widget.file.path).readAsString();
+  late final Future<String> _content =
+      widget.readContent?.call(widget.file.path) ??
+      File(widget.file.path).readAsString();
   bool _restoreScheduled = false;
 
   void _scheduleRestore() {

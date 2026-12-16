@@ -9,23 +9,37 @@ import '../../viewer/common/document_text_scrollbars.dart';
 import 'document_thumbnail_engine.dart';
 
 final class TextDocumentThumbnailEngine implements DocumentThumbnailEngine {
-  const TextDocumentThumbnailEngine({required this.buildContent});
+  const TextDocumentThumbnailEngine({
+    required this.buildContent,
+    this.readExcerpt = _readUtf8Excerpt,
+  });
 
   final Widget Function(DocumentFile, String) buildContent;
+  final Future<String> Function(String path, int maxBytes) readExcerpt;
+
+  static Future<String> _readUtf8Excerpt(String path, int maxBytes) async {
+    final file = await File(path).open();
+    try {
+      final bytes = await file.read(maxBytes);
+      return const Utf8Decoder(allowMalformed: true).convert(bytes);
+    } finally {
+      await file.close();
+    }
+  }
 
   @override
   Widget build(
     BuildContext context,
     DocumentFile file, {
     bool preview = true,
-  }) => _TextFirstPage(file: file, buildContent: buildContent);
+  }) => _TextFirstPage(file: file, engine: this);
 }
 
 class _TextFirstPage extends StatefulWidget {
-  const _TextFirstPage({required this.file, required this.buildContent});
+  const _TextFirstPage({required this.file, required this.engine});
 
   final DocumentFile file;
-  final Widget Function(DocumentFile, String) buildContent;
+  final TextDocumentThumbnailEngine engine;
 
   @override
   State<_TextFirstPage> createState() => _TextFirstPageState();
@@ -37,15 +51,10 @@ class _TextFirstPageState extends State<_TextFirstPage> {
 
   late final Future<String> _excerpt = _readExcerpt();
 
-  Future<String> _readExcerpt() async {
-    final file = await File(widget.file.path).open();
-    try {
-      final bytes = await file.read(_previewBytes);
-      return const Utf8Decoder(allowMalformed: true).convert(bytes).trimRight();
-    } finally {
-      await file.close();
-    }
-  }
+  Future<String> _readExcerpt() async => (await widget.engine.readExcerpt(
+    widget.file.path,
+    _previewBytes,
+  )).trimRight();
 
   @override
   Widget build(BuildContext context) => FutureBuilder<String>(
@@ -72,7 +81,7 @@ class _TextFirstPageState extends State<_TextFirstPage> {
                     primary: false,
                     physics: const NeverScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-                    child: widget.buildContent(widget.file, excerpt),
+                    child: widget.engine.buildContent(widget.file, excerpt),
                   ),
                 ),
               ),

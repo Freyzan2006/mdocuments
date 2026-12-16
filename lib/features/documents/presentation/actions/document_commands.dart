@@ -8,6 +8,7 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
+import '../../data/doc/doc_text.dart';
 import '../../data/models/document_file.dart';
 import '../../data/utf8_document_text.dart';
 import '../favorites/favorites_screen.dart';
@@ -84,11 +85,21 @@ abstract final class DocumentCommands {
       return await ref
           .read(documentsProvider.notifier)
           .import(path, consumeSource: true);
-    } on InvalidUtf8DocumentText {
+    } on Exception catch (error) {
+      final errorMessage = switch (error) {
+        InvalidUtf8DocumentText() => (
+          AppLocalizations l10n,
+        ) => l10n.invalidUtf8DocumentText,
+        UnreadableDocDocument() => (
+          AppLocalizations l10n,
+        ) => l10n.unreadableDocDocument,
+        _ => null,
+      };
+      if (errorMessage == null) rethrow;
       if (context.mounted) {
         AppToast.show(
           context: context,
-          title: Text(AppLocalizations.of(context)!.invalidUtf8DocumentText),
+          title: Text(errorMessage(AppLocalizations.of(context)!)),
           variant: AppToastVariant.destructive,
         );
       }

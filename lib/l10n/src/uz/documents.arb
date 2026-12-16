@@ -1,4 +1,5 @@
 {
+  "unreadableDocDocument": "DOC faylini o‘qib bo‘lmadi. Fayl shikastlangan yoki parol bilan himoyalangan bo‘lishi mumkin.",
   "invalidUtf8DocumentText": "UTF-8 formatida saqlangan matn faylini tanlang.",
   "documentConversionPdfHint": "Word faylidagi matnni tahrirlash mumkin. Murakkab joylashuv o‘zgarishi mumkin.",
   "documentConversionNeedsOcr": "PDF faylda ajratib olinadigan matn yo‘q. Skanerlangan hujjatlar matnni tanib olishni talab qiladi.",
