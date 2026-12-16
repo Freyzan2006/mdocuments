@@ -4,26 +4,27 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
 
-/// Rewrites a DOCX so that every `w:r` carries a single content element.
-///
-/// `docx_creator` maps one run to one inline: text that shares a run with a
-/// break, a tab or a second `w:t` is dropped. Word and Google Docs write such
-/// runs routinely (e.g. a list item ending in a soft line break).
-Uint8List splitMixedRuns(Uint8List docx) {
+/// Normalizes Word elements that the PDF converter cannot render directly.
+Uint8List prepareDocxForPdf(Uint8List docx) {
   final archive = ZipDecoder().decodeBytes(docx);
   final output = Archive();
   var changed = false;
   for (final file in archive.files) {
-    if (file.isFile && _storyPart.hasMatch(file.name)) {
-      final xml = utf8.decode(file.content);
-      final split = _splitRuns(xml);
-      if (split != null) {
-        changed = true;
-        output.addFile(ArchiveFile.bytes(file.name, utf8.encode(split)));
-        continue;
-      }
+    final xml = switch (file.name) {
+      'word/numbering.xml' when file.isFile => _normalizeSymbolBullets(
+        utf8.decode(file.content),
+      ),
+      final name when file.isFile && _storyPart.hasMatch(name) => _splitRuns(
+        utf8.decode(file.content),
+      ),
+      _ => null,
+    };
+    if (xml != null) {
+      changed = true;
+      output.addFile(ArchiveFile.bytes(file.name, utf8.encode(xml)));
+    } else {
+      output.addFile(file);
     }
-    output.addFile(file);
   }
   if (!changed) return docx;
   return Uint8List.fromList(ZipEncoder().encode(output));
@@ -35,6 +36,30 @@ final _storyPart = RegExp(
 
 const _ignored = {'rPr', 'lastRenderedPageBreak'};
 
+String? _normalizeSymbolBullets(String source) {
+  final document = XmlDocument.parse(source);
+  var changed = false;
+  for (final level in document.findAllElements('w:lvl')) {
+    if (level.getElement('w:numFmt')?.getAttribute('w:val') != 'bullet') {
+      continue;
+    }
+    final marker = level.getElement('w:lvlText');
+    if (marker?.getAttribute('w:val') != '\uf0b7') continue;
+    final fonts = level.getElement('w:rPr')?.getElement('w:rFonts');
+    final family =
+        fonts?.getAttribute('w:ascii') ?? fonts?.getAttribute('w:hAnsi');
+    if (family?.toLowerCase() != 'symbol') continue;
+
+    // Word stores the Symbol font's bullet in the Unicode Private Use Area.
+    // The PDF exporter draws list markers with its own font.
+    marker!.setAttribute('w:val', '•');
+    changed = true;
+  }
+  return changed ? document.toXmlString() : null;
+}
+
+// docx_creator maps one run to one inline, dropping text that shares a run
+// with a break, a tab or another w:t.
 String? _splitRuns(String source) {
   final document = XmlDocument.parse(source);
   final runs = document.descendants

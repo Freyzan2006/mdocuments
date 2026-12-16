@@ -38,6 +38,17 @@ void main() {
     expect(text, contains('after tab'));
   });
 
+  test(
+    'legacy Symbol bullets render as dots alongside numbered lists',
+    () async {
+      final text = await pdfText('lists');
+      expect(text, contains('•'));
+      expect(text, contains('Symbol bullet item'));
+      expect(text, contains('1. First'));
+      expect(text, isNot(contains('\uf0b7')));
+    },
+  );
+
   for (final fixture in [
     'paragraph_metrics',
     'fonts',
