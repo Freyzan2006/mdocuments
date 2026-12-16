@@ -49,10 +49,7 @@ class _SourceCodeViewState extends State<SourceCodeView> {
           SelectionContainer.disabled(
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: CopyCodeButton(
-                source: widget.source,
-                inlineFeedback: true,
-              ),
+              child: CopyCodeButton(source: widget.source),
             ),
           ),
         // A short code block leaves the rest of the row tappable.

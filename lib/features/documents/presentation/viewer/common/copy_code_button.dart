@@ -6,14 +6,9 @@ import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 class CopyCodeButton extends StatefulWidget {
-  const CopyCodeButton({
-    required this.source,
-    this.inlineFeedback = false,
-    super.key,
-  });
+  const CopyCodeButton({required this.source, super.key});
 
   final String source;
-  final bool inlineFeedback;
 
   @override
   State<CopyCodeButton> createState() => _CopyCodeButtonState();
@@ -26,19 +21,11 @@ class _CopyCodeButtonState extends State<CopyCodeButton> {
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: widget.source));
     if (!mounted) return;
-    if (widget.inlineFeedback) {
-      _reset?.cancel();
-      setState(() => _copied = true);
-      _reset = Timer(const Duration(milliseconds: 1500), () {
-        setState(() => _copied = false);
-      });
-      return;
-    }
-    AppToast.show(
-      context: context,
-      icon: AppIcons.copy,
-      title: Text(AppLocalizations.of(context)!.copiedToClipboard),
-    );
+    _reset?.cancel();
+    setState(() => _copied = true);
+    _reset = Timer(const Duration(milliseconds: 1500), () {
+      setState(() => _copied = false);
+    });
   }
 
   @override

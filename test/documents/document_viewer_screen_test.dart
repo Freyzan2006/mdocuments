@@ -206,11 +206,19 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Copy'));
     await tester.pumpAndSettle();
     expect(copied, '$example\n');
+    final confirmed = find.widgetWithText(AppButton, 'Copied');
+    expect(confirmed, findsOneWidget);
+    expect(
+      find.descendant(of: confirmed, matching: find.byIcon(AppIcons.check)),
+      findsOneWidget,
+    );
 
     await tester.tapAt(track.center);
     await tester.pumpAndSettle();
     final fraction = position.pixels / position.maxScrollExtent;
     expect(fraction, closeTo(0.5, 0.001));
+    await tester.pump(const Duration(milliseconds: 1500));
+    expect(find.widgetWithText(AppButton, 'Copy'), findsOneWidget);
 
     open.value = false;
     await tester.pumpAndSettle();
