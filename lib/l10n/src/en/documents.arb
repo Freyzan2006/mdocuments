@@ -22,6 +22,7 @@
   "documentsEmpty": "No documents yet",
   "documentsLoadError": "Could not load documents",
   "importDocument": "Import document",
+  "supportedDocumentFormats": "Supported formats",
   "unsupportedDocumentFormat": "Unsupported file format",
   "viewerComingSoon": "Viewer coming soon",
   "deleteDocumentTitle": "Delete document?",

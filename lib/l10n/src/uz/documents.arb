@@ -15,6 +15,7 @@
   "documentsEmpty": "Hozircha hujjatlar yo'q",
   "documentsLoadError": "Hujjatlarni yuklab bo'lmadi",
   "importDocument": "Hujjat import qilish",
+  "supportedDocumentFormats": "Qo‘llab-quvvatlanadigan formatlar",
   "unsupportedDocumentFormat": "Fayl formati qoʻllab-quvvatlanmaydi",
   "viewerComingSoon": "Ko'ruvchi tez orada",
   "deleteDocumentTitle": "Hujjatni o'chirish?",

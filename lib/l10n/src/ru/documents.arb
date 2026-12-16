@@ -15,6 +15,7 @@
   "documentsEmpty": "Пока нет документов",
   "documentsLoadError": "Не удалось загрузить документы",
   "importDocument": "Импортировать документ",
+  "supportedDocumentFormats": "Поддерживаемые форматы",
   "unsupportedDocumentFormat": "Формат файла не поддерживается",
   "viewerComingSoon": "Просмотр скоро появится",
   "deleteDocumentTitle": "Удалить документ?",
