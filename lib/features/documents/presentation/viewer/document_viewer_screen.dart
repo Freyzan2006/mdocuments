@@ -77,7 +77,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       ref.read(highlightsRepositoryProvider),
       widget.file.path,
     );
-    if (widget.file.type == DocumentType.markdown) {
+    if (widget.file.type.isContinuous) {
       _scrollProgress = ReadingProgressController(
         repository: ref.read(readingOffsetRepositoryProvider),
         defaultPosition: 0.0,
@@ -145,10 +145,11 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     _viewerController?.removeListener(_onControllerChanged);
     controller.addListener(_onControllerChanged);
     setState(() => _viewerController = controller);
-    if (controller.supportsPagination && controller.pageCount > 0) {
-      _rememberPageCount(controller.pageCount);
+    final pages = controller.pageNavigation;
+    if (pages != null && pages.pageCount > 0) {
+      _rememberPageCount(pages.pageCount);
       if (widget.file.type == DocumentType.docx) {
-        unawaited(_migrateLegacyDocxOffset(controller.pageCount));
+        unawaited(_migrateLegacyDocxOffset(pages.pageCount));
       }
     }
   }
@@ -210,7 +211,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       DocumentPageCapture.capture(context, _captureKey, widget.file.name);
 
   Future<void> _toggleBookmark() async {
-    final page = _viewerController?.currentPage;
+    final page = _viewerController?.pageNavigation?.currentPage;
     if (page == null) return;
     final existing = _bookmarks.forPage(page);
     if (existing != null) {
@@ -225,11 +226,11 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   }
 
   void _showNotes() {
-    final controller = _viewerController;
-    if (controller == null) return;
+    final pages = _viewerController?.pageNavigation;
+    if (pages == null) return;
     DocumentNotesSheet.show(
       context: context,
-      controller: controller,
+      controller: pages,
       bookmarks: _bookmarks,
       highlights: _highlights,
     );
@@ -275,12 +276,14 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         heroTag: DocumentPageHeroTag.of(file),
       );
     }
-    return DocumentFormatRegistry.forType(file.type).buildViewer((
+    return DocumentFormatRegistry.forType(file.type).buildViewer(context, (
       file: file,
       initialPageNumber:
-          _viewerController?.currentPage ?? _pageProgress?.initialPosition ?? 1,
+          _viewerController?.pageNavigation?.currentPage ??
+          _pageProgress?.initialPosition ??
+          1,
       initialReadingFraction:
-          _viewerController?.readProgress ??
+          _viewerController?.scrollNavigation?.readProgress ??
           _scrollProgress?.initialPosition ??
           0,
       onReadingFractionChanged: (fraction) =>
@@ -303,7 +306,6 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         type: file.type,
         heroTag: DocumentPageHeroTag.of(file),
       ),
-      docxPdfProjection: ref.read(docxPdfProjectionProvider),
     ));
   }
 
@@ -312,6 +314,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     final file = widget.file;
     final title = ref.watch(documentTitleProvider(file.path)) ?? file.name;
     final viewerController = _viewerController;
+    final currentPage = viewerController?.pageNavigation?.currentPage;
     final warmReadingFilter =
         ref.watch(settingsProvider).value?.warmReadingFilter ?? false;
 
@@ -369,11 +372,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                       edge: DocumentViewerBarEdge.bottom,
                       child: DocumentViewerBottomBar(
                         controller: viewerController,
-                        isBookmarked: viewerController?.currentPage != null
-                            ? _bookmarks.isBookmarked(
-                                viewerController!.currentPage!,
-                              )
-                            : false,
+                        isBookmarked:
+                            currentPage != null &&
+                            _bookmarks.isBookmarked(currentPage),
                         onToggleBookmark: _toggleBookmark,
                         warmFilterEnabled: warmReadingFilter,
                         onToggleWarmFilter: _toggleWarmFilter,

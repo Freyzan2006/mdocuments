@@ -27,8 +27,9 @@ class DocumentViewerBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final controller = this.controller;
-    final paginated = controller != null && controller.supportsPagination;
-    final zoomable = controller != null && controller.supportsZoom;
+    final pages = controller?.pageNavigation;
+    final scroll = controller?.scrollNavigation;
+    final zoom = controller?.zoomControls;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -41,17 +42,17 @@ class DocumentViewerBottomBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.xs,
         children: [
-          if (paginated && controller.pageCount > 1)
-            DocumentPageScrubber(controller: controller)
-          else if (controller != null && controller.canSeekReadingProgress)
+          if (pages != null && pages.pageCount > 1)
+            DocumentPageScrubber(controller: pages)
+          else if (scroll != null && scroll.canSeekReadingProgress)
             AppSlider(
-              value: controller.readProgress,
+              value: scroll.readProgress,
               semanticsLabel: l10n.documentSeekProgressHint,
-              onChanged: controller.seekToReadingProgress,
+              onChanged: scroll.seekToReadingProgress,
             ),
           Row(
             children: [
-              if (paginated)
+              if (pages != null)
                 AppIconButton(
                   icon: isBookmarked
                       ? AppIcons.bookmarkCheck
@@ -77,19 +78,19 @@ class DocumentViewerBottomBar extends StatelessWidget {
                   child: DocumentPageIndicator(controller: controller),
                 ),
               ),
-              if (zoomable) ...[
+              if (zoom != null) ...[
                 AppIconButton(
                   icon: AppIcons.minus,
                   semanticsLabel: l10n.zoomOut,
-                  onPressed: controller.zoom > controller.minZoom
-                      ? () => controller.setZoom(controller.zoom - _zoomStep)
+                  onPressed: zoom.zoom > zoom.minZoom
+                      ? () => zoom.setZoom(zoom.zoom - _zoomStep)
                       : null,
                 ),
                 AppIconButton(
                   icon: AppIcons.plus,
                   semanticsLabel: l10n.zoomIn,
-                  onPressed: controller.zoom < controller.maxZoom
-                      ? () => controller.setZoom(controller.zoom + _zoomStep)
+                  onPressed: zoom.zoom < zoom.maxZoom
+                      ? () => zoom.setZoom(zoom.zoom + _zoomStep)
                       : null,
                 ),
               ] else
@@ -105,7 +106,7 @@ class DocumentViewerBottomBar extends StatelessWidget {
 class DocumentPageScrubber extends StatefulWidget {
   const DocumentPageScrubber({required this.controller, super.key});
 
-  final DocumentViewerController controller;
+  final DocumentPageNavigation controller;
 
   @override
   State<DocumentPageScrubber> createState() => _DocumentPageScrubberState();

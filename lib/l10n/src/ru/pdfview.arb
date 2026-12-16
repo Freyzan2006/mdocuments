@@ -2,6 +2,7 @@
   "pdfErrorGeneric": "Не удалось открыть документ",
   "pdfErrorPasswordProtected": "Документ защищён паролем",
   "goBack": "Назад",
+  "codeCopyConfirmed": "Скопировано",
   "contextMenuCopy": "Копировать",
   "contextMenuSelectAll": "Выделить всё",
   "aiTextCopiedTitle": "Текст скопирован",

@@ -45,17 +45,3 @@ MarkdownStyleSheet markdownDocumentStyle(BuildContext context) {
 
 Widget markdownImageDescription(Uri uri, String? title, String? alt) =>
     AppText(alt ?? title ?? '', variant: AppTextVariant.caption);
-
-class MarkdownScrollbars extends StatelessWidget {
-  const MarkdownScrollbars({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ScrollbarTheme(
-    data: ScrollbarTheme.of(
-      context,
-    ).copyWith(thumbColor: WidgetStatePropertyAll(context.tokens.palette.ink3)),
-    child: child,
-  );
-}

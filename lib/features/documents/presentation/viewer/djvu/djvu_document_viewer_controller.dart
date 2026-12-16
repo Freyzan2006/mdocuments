@@ -15,7 +15,8 @@ import 'djvu_page_layout.dart';
 ///
 /// The transform maps document coordinates (see [DjvuPageLayout]) to the
 /// viewport: `viewport = document * zoom + translation`.
-class DjvuDocumentViewerController extends DocumentViewerController {
+class DjvuDocumentViewerController extends DocumentViewerController
+    implements DocumentPageNavigation, DocumentZoomControls {
   DjvuDocumentViewerController({
     required this.document,
     required this.onPageChanged,
@@ -24,7 +25,6 @@ class DjvuDocumentViewerController extends DocumentViewerController {
     search.addListener(notifyListeners);
   }
 
-  static const _zoomStep = 0.25;
   static const _thumbnailWidth = 160;
 
   /// Share of the viewport height, from the top, whose page counts as the
@@ -42,10 +42,10 @@ class DjvuDocumentViewerController extends DocumentViewerController {
   DjvuPageLayout? get layout => _layout;
 
   @override
-  bool get supportsPagination => true;
+  DocumentPageNavigation get pageNavigation => this;
 
   @override
-  bool get supportsZoom => true;
+  DocumentZoomControls get zoomControls => this;
 
   @override
   int? get currentPage => _currentPage;
@@ -203,15 +203,6 @@ class DjvuDocumentViewerController extends DocumentViewerController {
     final moved = centre - focus * target;
     _setTranslation(moved.dx, moved.dy, target);
   }
-
-  @override
-  Future<void> zoomIn() => setZoom(zoom + _zoomStep);
-
-  @override
-  Future<void> zoomOut() => setZoom(zoom - _zoomStep);
-
-  @override
-  void invalidate() {}
 
   @override
   Widget buildPageThumbnail(

@@ -1,4 +1,5 @@
 {
+  "invalidUtf8DocumentText": "UTF-8 formatida saqlangan matn faylini tanlang.",
   "documentConversionPdfHint": "Word faylidagi matnni tahrirlash mumkin. Murakkab joylashuv o‘zgarishi mumkin.",
   "documentConversionNeedsOcr": "PDF faylda ajratib olinadigan matn yo‘q. Skanerlangan hujjatlar matnni tanib olishni talab qiladi.",
   "documentConversionProtectedPdf": "Bu PDF fayl himoyalangan.",
@@ -14,6 +15,8 @@
   "documentsEmpty": "Hozircha hujjatlar yo'q",
   "documentsLoadError": "Hujjatlarni yuklab bo'lmadi",
   "importDocument": "Hujjat import qilish",
+  "supportedDocumentFormats": "Qo‘llab-quvvatlanadigan formatlar",
+  "formatExtensionCount": "{count} ta kengaytma",
   "unsupportedDocumentFormat": "Fayl formati qoʻllab-quvvatlanmaydi",
   "viewerComingSoon": "Ko'ruvchi tez orada",
   "deleteDocumentTitle": "Hujjatni o'chirish?",

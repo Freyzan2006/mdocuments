@@ -1,17 +1,24 @@
 import 'package:path/path.dart' as p;
 
+import 'source_code_language.dart';
+
 /// The formats that can be imported and opened in the document reader.
 enum DocumentType {
   pdf('PDF', ['pdf']),
   docx('DOCX', ['docx']),
   djvu('DjVu', ['djvu']),
-  markdown('Markdown', ['md', 'markdown']),
+  plainText('TXT', ['txt'], isContinuous: true),
+  markdown('Markdown', ['md', 'markdown'], isContinuous: true),
+  sourceCode('Code', [], isContinuous: true),
   other('Other', []);
 
-  const DocumentType(this.label, this.extensions);
+  const DocumentType(this.label, this._extensions, {this.isContinuous = false});
 
   final String label;
-  final List<String> extensions;
+  final List<String> _extensions;
+  List<String> get extensions =>
+      this == sourceCode ? SourceCodeLanguage.extensions : _extensions;
+  final bool isContinuous;
 
   bool get isSupported => extensions.isNotEmpty;
 

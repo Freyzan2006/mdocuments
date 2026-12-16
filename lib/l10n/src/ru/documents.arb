@@ -1,4 +1,5 @@
 {
+  "invalidUtf8DocumentText": "Выберите текстовый файл в кодировке UTF-8.",
   "documentConversionPdfHint": "Текст в Word можно редактировать. Сложная вёрстка может измениться.",
   "documentConversionNeedsOcr": "В PDF не найден текст. Для сканов нужно распознавание.",
   "documentConversionProtectedPdf": "Этот PDF защищён.",
@@ -14,6 +15,8 @@
   "documentsEmpty": "Пока нет документов",
   "documentsLoadError": "Не удалось загрузить документы",
   "importDocument": "Импортировать документ",
+  "supportedDocumentFormats": "Поддерживаемые форматы",
+  "formatExtensionCount": "{count, plural, one{{count} расширение} few{{count} расширения} many{{count} расширений} other{{count} расширения}}",
   "unsupportedDocumentFormat": "Формат файла не поддерживается",
   "viewerComingSoon": "Просмотр скоро появится",
   "deleteDocumentTitle": "Удалить документ?",

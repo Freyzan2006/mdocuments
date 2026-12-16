@@ -9,6 +9,7 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
 import '../../data/models/document_file.dart';
+import '../../data/utf8_document_text.dart';
 import '../favorites/favorites_screen.dart';
 import '../viewer/document_viewer_screen.dart';
 
@@ -64,6 +65,14 @@ abstract final class DocumentCommands {
     );
     final path = file?.path;
     if (path == null || !context.mounted) return null;
+    return importSelectedFile(context, ref, path);
+  }
+
+  static Future<DocumentFile?> importSelectedFile(
+    BuildContext context,
+    WidgetRef ref,
+    String path,
+  ) async {
     if (!DocumentType.fromPath(path).isSupported) {
       AppToast.show(
         context: context,
@@ -71,9 +80,20 @@ abstract final class DocumentCommands {
       );
       return null;
     }
-    return ref
-        .read(documentsProvider.notifier)
-        .import(path, consumeSource: true);
+    try {
+      return await ref
+          .read(documentsProvider.notifier)
+          .import(path, consumeSource: true);
+    } on InvalidUtf8DocumentText {
+      if (context.mounted) {
+        AppToast.show(
+          context: context,
+          title: Text(AppLocalizations.of(context)!.invalidUtf8DocumentText),
+          variant: AppToastVariant.destructive,
+        );
+      }
+      return null;
+    }
   }
 
   /// Sets the library filter to just [tag] and switches to the Documents

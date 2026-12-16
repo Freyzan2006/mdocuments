@@ -6,9 +6,9 @@ import 'package:path/path.dart' as p;
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
-import '../../application/documents_providers.dart';
 import '../../data/models/document_file.dart';
 import '../viewer/document_viewer_screen.dart';
+import 'document_commands.dart';
 
 abstract final class SharedDocumentIntake {
   static bool _handling = false;
@@ -47,16 +47,22 @@ abstract final class SharedDocumentIntake {
     ValueChanged<String>? onOpening,
   }) async {
     for (final item in media) {
-      if (!DocumentType.fromPath(item.path).isSupported) continue;
+      if (!DocumentType.fromPath(item.path).isSupported &&
+          item.mimeType != 'text/plain') {
+        continue;
+      }
       if (_handling) continue;
       if (!context.mounted) return false;
 
       _handling = true;
       onOpening?.call(p.basename(item.path));
       try {
-        final file = await ref
-            .read(documentsProvider.notifier)
-            .import(item.path, consumeSource: true);
+        final file = await DocumentCommands.importSelectedFile(
+          context,
+          ref,
+          item.path,
+        );
+        if (file == null) continue;
         if (!context.mounted) return false;
 
         onBeforeNavigate();

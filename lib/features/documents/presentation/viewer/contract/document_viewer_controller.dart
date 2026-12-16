@@ -18,48 +18,40 @@ abstract class DocumentSearchSession extends ChangeNotifier {
   void goToPrevMatch();
 }
 
-abstract class DocumentViewerController extends ChangeNotifier {
-  /// False for formats with no stable, addressable page numbers (e.g. a
-  /// reflowable format rendered as one continuous flow). When false, UI
-  /// built on [currentPage]/[pageCount]/[goToPage]/[buildPageThumbnail]
-  /// (the page indicator, the minimap, per-page bookmarks) must not be
-  /// shown — those members still need an implementation to satisfy the
-  /// interface, but callers must not invoke them when this is false.
-  bool get supportsPagination;
-
-  /// Reading position in 0..1 for formats with no addressable pages. Formats
-  /// that paginate leave it at 0 and expose [currentPage]/[pageCount] instead.
-  /// Implementations must guard against a non-positive or non-finite max
-  /// extent — a document that fits the viewport has nothing to scroll.
-  double get readProgress => 0;
-
-  /// Whether the viewer can navigate to a fraction of a continuous document.
-  bool get canSeekReadingProgress => false;
-
-  void seekToReadingProgress(double fraction) {}
-
+abstract interface class DocumentPageNavigation implements Listenable {
   int? get currentPage;
   int get pageCount;
+  List<DocumentOutlineNode> get outline;
+
   Future<void> goToPage(int pageNumber);
   Widget buildPageThumbnail(
     BuildContext context,
     int pageNumber, {
     required bool isCurrent,
   });
+}
 
-  /// False for formats/viewers with no imperative zoom control (e.g. only
-  /// a bare pinch gesture with no exposed controller). When false, UI
-  /// built on [zoom]/[minZoom]/[maxZoom]/[setZoom] must not be shown.
-  bool get supportsZoom;
+abstract interface class DocumentScrollNavigation {
+  /// Scroll position as a fraction in 0..1.
+  double get readProgress;
 
+  /// A document that fits the viewport has nothing to scroll.
+  bool get canSeekReadingProgress;
+
+  void seekToReadingProgress(double fraction);
+}
+
+abstract interface class DocumentZoomControls {
   double get zoom;
   double get minZoom;
   double get maxZoom;
   Future<void> setZoom(double zoom);
-  Future<void> zoomIn();
-  Future<void> zoomOut();
+}
 
-  void invalidate();
-  DocumentSearchSession? get search;
-  List<DocumentOutlineNode> get outline;
+/// Notifies the reader when any of its available capabilities change.
+abstract class DocumentViewerController extends ChangeNotifier {
+  DocumentPageNavigation? get pageNavigation => null;
+  DocumentScrollNavigation? get scrollNavigation => null;
+  DocumentZoomControls? get zoomControls => null;
+  DocumentSearchSession? get search => null;
 }

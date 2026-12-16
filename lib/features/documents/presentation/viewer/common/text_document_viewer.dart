@@ -1,21 +1,19 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
-import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../common/document_selection_area.dart';
+import 'document_selection_area.dart';
+import 'document_text_scrollbars.dart';
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
-import 'markdown_code_block.dart';
-import 'markdown_document_style.dart';
 
-class MarkdownDocumentViewer extends StatefulWidget {
-  const MarkdownDocumentViewer({
+class TextDocumentViewer extends StatefulWidget {
+  const TextDocumentViewer({
     required this.file,
+    required this.buildContent,
+    this.contentWidth = 720,
     required this.initialReadingFraction,
     required this.onReadingFractionChanged,
     required this.onReady,
@@ -27,6 +25,8 @@ class MarkdownDocumentViewer extends StatefulWidget {
   });
 
   final DocumentFile file;
+  final Widget Function(BuildContext, String) buildContent;
+  final double contentWidth;
   final double initialReadingFraction;
   final ValueChanged<double> onReadingFractionChanged;
   final ValueChanged<DocumentViewerController> onReady;
@@ -36,12 +36,12 @@ class MarkdownDocumentViewer extends StatefulWidget {
   final DocumentLoadingBannerBuilder buildLoadingBanner;
 
   @override
-  State<MarkdownDocumentViewer> createState() => _MarkdownDocumentViewerState();
+  State<TextDocumentViewer> createState() => _TextDocumentViewerState();
 }
 
-class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
+class _TextDocumentViewerState extends State<TextDocumentViewer> {
   final _scroll = ScrollController(keepScrollOffset: false);
-  late final _controller = _MarkdownViewerController(_scroll);
+  late final _controller = _TextViewerController(_scroll);
   late final Future<String> _content = File(widget.file.path).readAsString();
   bool _restoreScheduled = false;
 
@@ -65,16 +65,6 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
         _controller.readProgress != previous) {
       widget.onReadingFractionChanged(_controller.readProgress);
     }
-  }
-
-  Future<void> _openLink(String text, String? href, String title) async {
-    final uri = href == null ? null : Uri.tryParse(href);
-    if (uri == null ||
-        uri.host.isEmpty ||
-        (uri.scheme != 'https' && uri.scheme != 'http')) {
-      return;
-    }
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   @override
@@ -101,7 +91,7 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
       _scheduleRestore();
       final palette = context.tokens.palette;
 
-      return MarkdownScrollbars(
+      return DocumentTextScrollbars(
         child: ColoredBox(
           color: palette.paper,
           child: GestureDetector(
@@ -128,17 +118,11 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
                   ),
                   child: Center(
                     child: SizedBox(
-                      width: 720,
+                      width: widget.contentWidth,
                       child: DocumentSelectionArea(
                         buildContextMenu: widget.buildContextMenu,
                         onBackgroundTap: widget.onBackgroundTap,
-                        child: MarkdownBody(
-                          data: content,
-                          builders: {'pre': MarkdownCodeBlockBuilder()},
-                          styleSheet: markdownDocumentStyle(context),
-                          onTapLink: _openLink,
-                          imageBuilder: markdownImageDescription,
-                        ),
+                        child: widget.buildContent(context, content),
                       ),
                     ),
                   ),
@@ -152,8 +136,9 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
   );
 }
 
-class _MarkdownViewerController extends DocumentViewerController {
-  _MarkdownViewerController(this._scroll);
+class _TextViewerController extends DocumentViewerController
+    implements DocumentScrollNavigation {
+  _TextViewerController(this._scroll);
 
   final ScrollController _scroll;
   double _progress = 0;
@@ -191,51 +176,5 @@ class _MarkdownViewerController extends DocumentViewerController {
   }
 
   @override
-  bool get supportsPagination => false;
-
-  @override
-  int? get currentPage => null;
-
-  @override
-  int get pageCount => 0;
-
-  @override
-  Future<void> goToPage(int pageNumber) async {}
-
-  @override
-  Widget buildPageThumbnail(
-    BuildContext context,
-    int pageNumber, {
-    required bool isCurrent,
-  }) => const SizedBox.shrink();
-
-  @override
-  bool get supportsZoom => false;
-
-  @override
-  double get zoom => 1;
-
-  @override
-  double get minZoom => 1;
-
-  @override
-  double get maxZoom => 1;
-
-  @override
-  Future<void> setZoom(double zoom) async {}
-
-  @override
-  Future<void> zoomIn() async {}
-
-  @override
-  Future<void> zoomOut() async {}
-
-  @override
-  void invalidate() {}
-
-  @override
-  DocumentSearchSession? get search => null;
-
-  @override
-  List<DocumentOutlineNode> get outline => const [];
+  DocumentScrollNavigation get scrollNavigation => this;
 }

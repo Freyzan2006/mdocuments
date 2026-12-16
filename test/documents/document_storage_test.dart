@@ -14,6 +14,7 @@ import 'package:reader_documents/features/documents/data/conversion/document_con
 import 'package:reader_documents/features/documents/data/conversion/file_converted_pdf_cache.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
+import 'package:reader_documents/features/documents/data/utf8_document_text.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
 import 'package:reader_documents/features/documents/data/repositories/documents_repository.dart';
 import 'package:reader_documents/features/documents/data/repositories/highlights_repository.dart';
@@ -217,6 +218,94 @@ void main() {
 
   group('DocumentsRepository.import', () {
     const repository = DocumentsRepository();
+
+    test(
+      'imports source extensions and rejects binary files with the same suffix',
+      () async {
+        for (final name in ['script.TS', 'main.rs', 'index.js']) {
+          final source = await write(
+            p.join(root.path, 'in', name),
+            'let value = 1;',
+          );
+          final imported = await repository.import(source.path);
+          expect(imported.type, DocumentType.sourceCode);
+        }
+        final binary = File(p.join(root.path, 'in', 'video.ts'))
+          ..writeAsBytesSync([0x47, 0, 0x1f, 0xff]);
+        await expectLater(
+          repository.import(binary.path),
+          throwsA(isA<InvalidUtf8DocumentText>()),
+        );
+        expect(
+          (await repository.list()).map((file) => file.name),
+          unorderedEquals(['script.TS', 'main.rs', 'index.js']),
+        );
+      },
+    );
+
+    test(
+      'runs format validation on the staged bytes before publishing',
+      () async {
+        final source = await write(
+          p.join(root.path, 'in', 'test.pdf'),
+          'sample',
+        );
+        final rejecting = DocumentsRepository(
+          validateImport: (type, staged) async {
+            expect(type, DocumentType.pdf);
+            expect(staged.path, isNot(source.path));
+            expect(await staged.readAsString(), 'sample');
+            throw const FormatException('rejected');
+          },
+        );
+
+        await expectLater(rejecting.import(source.path), throwsFormatException);
+        expect(await source.readAsString(), 'sample');
+        expect(await Directory(library).list().toList(), isEmpty);
+      },
+    );
+
+    test(
+      'lists TXT separately from code and rejects non-text TXT files',
+      () async {
+        final plain = await write(
+          p.join(root.path, 'in', 'Notes.TXT'),
+          'Обычный текст',
+        );
+        final code = await write(
+          p.join(root.path, 'in', 'main.ts'),
+          'let value = 1;',
+        );
+
+        expect(
+          (await repository.import(plain.path)).type,
+          DocumentType.plainText,
+        );
+        expect(
+          (await repository.import(code.path)).type,
+          DocumentType.sourceCode,
+        );
+        final files = await repository.list();
+        expect(
+          {for (final file in files) file.name: file.type},
+          {
+            'Notes.TXT': DocumentType.plainText,
+            'main.ts': DocumentType.sourceCode,
+          },
+        );
+
+        final binary = File(p.join(root.path, 'in', 'invalid.txt'))
+          ..writeAsBytesSync([0, 0xff]);
+        await expectLater(
+          repository.import(binary.path),
+          throwsA(isA<InvalidUtf8DocumentText>()),
+        );
+        expect(
+          (await repository.list()).map((file) => file.name),
+          isNot(contains('invalid.txt')),
+        );
+      },
+    );
 
     test('lists imported .md and .markdown files as Markdown', () async {
       for (final name in ['Notes.MD', 'Guide.markdown']) {

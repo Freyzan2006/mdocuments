@@ -2,42 +2,43 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 
-import '../../viewer/markdown/markdown_code_block.dart';
-import '../../viewer/markdown/markdown_document_style.dart';
+import '../../viewer/common/document_text_scrollbars.dart';
 import 'document_thumbnail_engine.dart';
 
-final class MarkdownDocumentThumbnailEngine implements DocumentThumbnailEngine {
-  const MarkdownDocumentThumbnailEngine();
+final class TextDocumentThumbnailEngine implements DocumentThumbnailEngine {
+  const TextDocumentThumbnailEngine({required this.buildContent});
+
+  final Widget Function(DocumentFile, String) buildContent;
 
   @override
   Widget build(
     BuildContext context,
     DocumentFile file, {
     bool preview = true,
-  }) => _MarkdownFirstPage(path: file.path);
+  }) => _TextFirstPage(file: file, buildContent: buildContent);
 }
 
-class _MarkdownFirstPage extends StatefulWidget {
-  const _MarkdownFirstPage({required this.path});
+class _TextFirstPage extends StatefulWidget {
+  const _TextFirstPage({required this.file, required this.buildContent});
 
-  final String path;
+  final DocumentFile file;
+  final Widget Function(DocumentFile, String) buildContent;
 
   @override
-  State<_MarkdownFirstPage> createState() => _MarkdownFirstPageState();
+  State<_TextFirstPage> createState() => _TextFirstPageState();
 }
 
-class _MarkdownFirstPageState extends State<_MarkdownFirstPage> {
+class _TextFirstPageState extends State<_TextFirstPage> {
   static const _previewBytes = 4096;
   static const _pageWidth = 240.0;
 
   late final Future<String> _excerpt = _readExcerpt();
 
   Future<String> _readExcerpt() async {
-    final file = await File(widget.path).open();
+    final file = await File(widget.file.path).open();
     try {
       final bytes = await file.read(_previewBytes);
       return const Utf8Decoder(allowMalformed: true).convert(bytes).trimRight();
@@ -55,7 +56,7 @@ class _MarkdownFirstPageState extends State<_MarkdownFirstPage> {
         return const SizedBox.shrink();
       }
 
-      return MarkdownScrollbars(
+      return DocumentTextScrollbars(
         child: ExcludeSemantics(
           child: IgnorePointer(
             child: FittedBox(
@@ -71,14 +72,7 @@ class _MarkdownFirstPageState extends State<_MarkdownFirstPage> {
                     primary: false,
                     physics: const NeverScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 32, 16, 16),
-                    child: MarkdownBody(
-                      data: excerpt,
-                      builders: {
-                        'pre': MarkdownCodeBlockBuilder(showCopyButton: false),
-                      },
-                      styleSheet: markdownDocumentStyle(context),
-                      imageBuilder: markdownImageDescription,
-                    ),
+                    child: widget.buildContent(widget.file, excerpt),
                   ),
                 ),
               ),

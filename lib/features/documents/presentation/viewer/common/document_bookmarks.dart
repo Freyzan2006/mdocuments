@@ -16,7 +16,7 @@ class DocumentBookmarksView extends StatelessWidget {
   });
 
   final DocumentBookmarksController bookmarks;
-  final DocumentViewerController viewerController;
+  final DocumentPageNavigation viewerController;
   final VoidCallback onDismiss;
   final ScrollController? scrollController;
 

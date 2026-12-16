@@ -2,6 +2,7 @@
   "pdfErrorGeneric": "Hujjatni ochib bo'lmadi",
   "pdfErrorPasswordProtected": "Hujjat parol bilan himoyalangan",
   "goBack": "Orqaga",
+  "codeCopyConfirmed": "Nusxalandi",
   "contextMenuCopy": "Nusxalash",
   "contextMenuSelectAll": "Barchasini tanlash",
   "aiTextCopiedTitle": "Matn nusxalandi",

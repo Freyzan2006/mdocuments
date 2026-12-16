@@ -153,4 +153,47 @@ void main() {
       );
     }
   });
+
+  for (final (name, type, content) in const [
+    ('main.ts', DocumentType.sourceCode, 'const amount = 42;'),
+    ('notes.txt', DocumentType.plainText, '# A text note'),
+  ]) {
+    testWidgets('$name preview shows file content without controls', (
+      tester,
+    ) async {
+      final dir = Directory.systemTemp.createTempSync('text_preview');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final code = File('${dir.path}/$name')..writeAsStringSync(content);
+      final file = testDocuments.first.copyWith(
+        path: code.path,
+        name: name,
+        type: type,
+      );
+      await tester.runAsync(() async {
+        await pumpTestApp(
+          tester,
+          ProviderScope(
+            overrides: [
+              settingsProvider.overrideWith(
+                () => _Settings(DocumentPreviews.show),
+              ),
+            ],
+            child: Center(
+              child: SizedBox(
+                width: 104,
+                child: AppPageThumbnail(image: DocumentThumbnail.of(file)),
+              ),
+            ),
+          ),
+        );
+        await tester
+            .widget<FutureBuilder<String>>(find.byType(FutureBuilder<String>))
+            .future;
+      });
+      await tester.pumpAndSettle();
+
+      expect(find.text(content, findRichText: true), findsOneWidget);
+      expect(find.widgetWithText(AppButton, 'Copy'), findsNothing);
+    });
+  }
 }

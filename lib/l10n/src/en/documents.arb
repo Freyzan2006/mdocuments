@@ -1,4 +1,5 @@
 {
+  "invalidUtf8DocumentText": "Choose a file saved as UTF-8 text.",
   "documentConversionPdfHint": "Word text will be editable. Complex layouts may change.",
   "documentConversionNeedsOcr": "This PDF has no extractable text. Scans require text recognition.",
   "documentConversionProtectedPdf": "This PDF is protected.",
@@ -21,6 +22,13 @@
   "documentsEmpty": "No documents yet",
   "documentsLoadError": "Could not load documents",
   "importDocument": "Import document",
+  "supportedDocumentFormats": "Supported formats",
+  "formatExtensionCount": "{count, plural, one{{count} extension} other{{count} extensions}}",
+  "@formatExtensionCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "unsupportedDocumentFormat": "Unsupported file format",
   "viewerComingSoon": "Viewer coming soon",
   "deleteDocumentTitle": "Delete document?",
