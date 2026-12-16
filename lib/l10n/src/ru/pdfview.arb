@@ -6,6 +6,7 @@
   "contextMenuSelectAll": "Выделить всё",
   "aiTextCopiedTitle": "Текст скопирован",
   "aiTextCopiedDescription": "Вставьте его в {provider}",
+  "documentSeekProgressHint": "Перейти к месту в документе",
   "minimapJumpToPageHint": "Перейти на страницу",
   "pdfSearchHint": "Поиск по документу",
   "searchNoTextLayer": "В документе нет текстового слоя: это скан без распознанного текста",

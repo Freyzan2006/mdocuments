@@ -33,6 +33,11 @@ abstract class DocumentViewerController extends ChangeNotifier {
   /// extent — a document that fits the viewport has nothing to scroll.
   double get readProgress => 0;
 
+  /// Whether the viewer can navigate to a fraction of a continuous document.
+  bool get canSeekReadingProgress => false;
+
+  void seekToReadingProgress(double fraction) {}
+
   int? get currentPage;
   int get pageCount;
   Future<void> goToPage(int pageNumber);

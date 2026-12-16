@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
@@ -153,8 +154,21 @@ void main() {
     await tester.drag(scrollable, const Offset(0, -340));
     await tester.pumpAndSettle();
     final position = tester.state<ScrollableState>(scrollable).position;
+    final slider = find.byType(AppSlider);
+    expect(
+      tester.widget<AppSlider>(slider).value,
+      closeTo(position.pixels / position.maxScrollExtent, 0.001),
+    );
+
+    final track = tester.getRect(slider);
+    await tester.tapAt(Offset(track.right - 1, track.center.dy));
+    await tester.pumpAndSettle();
+    expect(position.pixels, closeTo(position.maxScrollExtent, 0.001));
+
+    await tester.tapAt(track.center);
+    await tester.pumpAndSettle();
     final fraction = position.pixels / position.maxScrollExtent;
-    expect(fraction, greaterThan(0));
+    expect(fraction, closeTo(0.5, 0.001));
 
     open.value = false;
     await tester.pumpAndSettle();
@@ -171,5 +185,6 @@ void main() {
       restored.pixels / restored.maxScrollExtent,
       closeTo(fraction, 0.001),
     );
+    expect(tester.widget<AppSlider>(slider).value, closeTo(fraction, 0.001));
   });
 }

@@ -40,7 +40,7 @@ class MarkdownDocumentViewer extends StatefulWidget {
 
 class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
   final _scroll = ScrollController(keepScrollOffset: false);
-  final _controller = _MarkdownViewerController();
+  late final _controller = _MarkdownViewerController(_scroll);
   late final Future<String> _content = File(widget.file.path).readAsString();
   bool _restoreScheduled = false;
 
@@ -50,23 +50,20 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
     final initialFraction = widget.initialReadingFraction;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
-      final extent = _scroll.position.maxScrollExtent;
-      if (extent.isFinite && extent > 0 && initialFraction.isFinite) {
-        _scroll.jumpTo(extent * initialFraction.clamp(0.0, 1.0));
-        _controller.updateProgress(_scroll.offset / extent);
-      }
+      _controller.seekToReadingProgress(initialFraction);
+      _controller.updatePosition();
       _scroll.addListener(_onScroll);
       widget.onReady(_controller);
     });
   }
 
   void _onScroll() {
-    final extent = _scroll.position.maxScrollExtent;
-    if (extent <= 0 || !extent.isFinite) return;
-    final fraction = (_scroll.offset / extent).clamp(0.0, 1.0);
-    if (fraction == _controller.readProgress) return;
-    _controller.updateProgress(fraction);
-    widget.onReadingFractionChanged(fraction);
+    final previous = _controller.readProgress;
+    _controller.updatePosition();
+    if (_controller.canSeekReadingProgress &&
+        _controller.readProgress != previous) {
+      widget.onReadingFractionChanged(_controller.readProgress);
+    }
   }
 
   Future<void> _openLink(String text, String? href, String title) async {
@@ -108,26 +105,36 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: widget.onBackgroundTap,
-          child: Scrollbar(
-            controller: _scroll,
-            child: SingleChildScrollView(
+          child: NotificationListener<ScrollMetricsNotification>(
+            onNotification: (notification) {
+              if (_restoreScheduled && notification.depth == 0) {
+                _controller.updatePosition();
+              }
+              return false;
+            },
+            child: Scrollbar(
               controller: _scroll,
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppHeader.height + MediaQuery.paddingOf(context).top,
-                AppSpacing.xl,
-                AppSpacing.xl4 + MediaQuery.paddingOf(context).bottom,
-              ),
-              child: Center(
-                child: SizedBox(
-                  width: 720,
-                  child: DocumentSelectionArea(
-                    buildContextMenu: widget.buildContextMenu,
-                    child: MarkdownBody(
-                      data: content,
-                      styleSheet: markdownDocumentStyle(context),
-                      onTapLink: _openLink,
-                      imageBuilder: markdownImageDescription,
+              child: SingleChildScrollView(
+                controller: _scroll,
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppHeader.height + MediaQuery.paddingOf(context).top,
+                  AppSpacing.xl,
+                  AppSpacing.xl4 +
+                      AppSpacing.xl2 +
+                      MediaQuery.paddingOf(context).bottom,
+                ),
+                child: Center(
+                  child: SizedBox(
+                    width: 720,
+                    child: DocumentSelectionArea(
+                      buildContextMenu: widget.buildContextMenu,
+                      child: MarkdownBody(
+                        data: content,
+                        styleSheet: markdownDocumentStyle(context),
+                        onTapLink: _openLink,
+                        imageBuilder: markdownImageDescription,
+                      ),
                     ),
                   ),
                 ),
@@ -141,15 +148,42 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
 }
 
 class _MarkdownViewerController extends DocumentViewerController {
-  double _progress = 0;
+  _MarkdownViewerController(this._scroll);
 
-  void updateProgress(double fraction) {
-    _progress = fraction;
+  final ScrollController _scroll;
+  double _progress = 0;
+  bool _canSeek = false;
+
+  double get _scrollExtent {
+    if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) {
+      return 0;
+    }
+    final extent = _scroll.position.maxScrollExtent;
+    return extent.isFinite && extent > 0 ? extent : 0;
+  }
+
+  void updatePosition() {
+    final extent = _scrollExtent;
+    final canSeek = extent > 0;
+    final progress = canSeek ? (_scroll.offset / extent).clamp(0.0, 1.0) : 0.0;
+    if (_progress == progress && _canSeek == canSeek) return;
+    _progress = progress;
+    _canSeek = canSeek;
     notifyListeners();
   }
 
   @override
   double get readProgress => _progress;
+
+  @override
+  bool get canSeekReadingProgress => _canSeek;
+
+  @override
+  void seekToReadingProgress(double fraction) {
+    final extent = _scrollExtent;
+    if (extent <= 0 || !fraction.isFinite) return;
+    _scroll.jumpTo(extent * fraction.clamp(0.0, 1.0));
+  }
 
   @override
   bool get supportsPagination => false;
