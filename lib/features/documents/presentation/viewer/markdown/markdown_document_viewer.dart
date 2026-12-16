@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
+import 'markdown_document_style.dart';
 
 class MarkdownDocumentViewer extends StatefulWidget {
   const MarkdownDocumentViewer({
@@ -98,22 +99,6 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
 
       _scheduleRestore();
       final palette = context.tokens.palette;
-      final style = MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-        p: AppTextStyles.body.copyWith(color: palette.ink),
-        h1: AppTextStyles.display.copyWith(color: palette.ink),
-        h2: AppTextStyles.title.copyWith(color: palette.ink),
-        h3: AppTextStyles.subtitle.copyWith(color: palette.ink),
-        a: TextStyle(color: palette.ink, decoration: TextDecoration.underline),
-        code: AppTextStyles.meta.copyWith(
-          color: palette.ink,
-          backgroundColor: palette.shade,
-        ),
-        codeblockDecoration: BoxDecoration(color: palette.shade),
-        blockquoteDecoration: BoxDecoration(
-          border: Border(left: BorderSide(color: palette.ruleStrong, width: 3)),
-        ),
-        tableBorder: TableBorder.all(color: palette.rule),
-      );
 
       return ColoredBox(
         color: palette.paper,
@@ -136,12 +121,9 @@ class _MarkdownDocumentViewerState extends State<MarkdownDocumentViewer> {
                   child: SelectionArea(
                     child: MarkdownBody(
                       data: content,
-                      styleSheet: style,
+                      styleSheet: markdownDocumentStyle(context),
                       onTapLink: _openLink,
-                      imageBuilder: (uri, title, alt) => Text(
-                        alt ?? title ?? '',
-                        style: AppTextStyles.caption,
-                      ),
+                      imageBuilder: markdownImageDescription,
                     ),
                   ),
                 ),

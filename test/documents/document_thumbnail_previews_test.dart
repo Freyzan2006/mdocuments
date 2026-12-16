@@ -1,11 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/presentation/list/document_thumbnail.dart';
 import 'package:reader_documents/features/documents/presentation/list/thumbnail/document_thumbnail_engine.dart';
-import 'package:reader_documents/features/documents/presentation/list/thumbnail/document_thumbnail_registry.dart';
 import 'package:reader_documents/features/settings/application/settings_providers.dart';
 import 'package:reader_documents/features/settings/data/app_settings.dart';
 
@@ -16,9 +18,6 @@ const _renderedKey = Key('rendered-page');
 
 class _FakeEngine implements DocumentThumbnailEngine {
   int builds = 0;
-
-  @override
-  bool supports(DocumentType type) => true;
 
   @override
   Widget build(BuildContext context, DocumentFile file, {bool preview = true}) {
@@ -52,16 +51,6 @@ void main() {
     });
   });
 
-  late DocumentThumbnailRegistry original;
-  late _FakeEngine engine;
-
-  setUp(() {
-    original = DocumentThumbnail.registry;
-    engine = _FakeEngine();
-    DocumentThumbnail.registry = DocumentThumbnailRegistry([engine]);
-  });
-  tearDown(() => DocumentThumbnail.registry = original);
-
   for (final (previews, graphics, rendered) in const [
     (DocumentPreviews.auto, GraphicsMode.quality, true),
     (DocumentPreviews.auto, GraphicsMode.performance, false),
@@ -70,11 +59,15 @@ void main() {
   ]) {
     testWidgets('${previews.name} in ${graphics.name} '
         '${rendered ? 'renders' : 'skips'} the page', (tester) async {
+      final engine = _FakeEngine();
       await pumpTestApp(
         tester,
         graphics: graphics,
         ProviderScope(
-          overrides: [settingsProvider.overrideWith(() => _Settings(previews))],
+          overrides: [
+            settingsProvider.overrideWith(() => _Settings(previews)),
+            documentThumbnailEngineProvider.overrideWith((ref, type) => engine),
+          ],
           child: Center(
             child: SizedBox(
               width: 60,
@@ -100,4 +93,47 @@ void main() {
       expect(engine.builds > 0, rendered);
     });
   }
+
+  testWidgets('Markdown preview renders the beginning of the document', (
+    tester,
+  ) async {
+    final directory = Directory.systemTemp.createTempSync('markdown_thumbnail');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final source = File('${directory.path}/notes.md')
+      ..writeAsStringSync(
+        '# Preview heading\n\n${'A paragraph.\n\n' * 400}\n# End of file',
+      );
+    final file = testDocuments.first.copyWith(
+      path: source.path,
+      type: DocumentType.markdown,
+    );
+
+    await tester.runAsync(() async {
+      await pumpTestApp(
+        tester,
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith(
+              () => _Settings(DocumentPreviews.show),
+            ),
+          ],
+          child: Center(
+            child: SizedBox(
+              width: 104,
+              child: AppPageThumbnail(image: DocumentThumbnail.of(file)),
+            ),
+          ),
+        ),
+      );
+      final builder = tester.widget<FutureBuilder<String>>(
+        find.byType(FutureBuilder<String>),
+      );
+      await builder.future;
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('Preview heading', findRichText: true), findsOneWidget);
+    final markdown = tester.widget<MarkdownBody>(find.byType(MarkdownBody));
+    expect(markdown.data, isNot(contains('End of file')));
+  });
 }

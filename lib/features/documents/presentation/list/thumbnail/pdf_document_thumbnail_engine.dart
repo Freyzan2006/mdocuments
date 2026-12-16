@@ -12,9 +12,6 @@ final class PdfDocumentThumbnailEngine implements DocumentThumbnailEngine {
   static const _performanceDpi = 48.0;
 
   @override
-  bool supports(DocumentType type) => type == DocumentType.pdf;
-
-  @override
   Widget build(BuildContext context, DocumentFile file, {bool preview = true}) {
     final tokens = context.tokens;
     return PdfDocumentViewBuilder.file(
