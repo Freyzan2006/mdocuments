@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
-import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
 
 import 'document_selection_area.dart';
 import 'document_text_scrollbars.dart';
@@ -137,7 +136,8 @@ class _TextDocumentViewerState extends State<TextDocumentViewer> {
   );
 }
 
-class _TextViewerController extends DocumentViewerController {
+class _TextViewerController extends DocumentViewerController
+    implements DocumentScrollNavigation {
   _TextViewerController(this._scroll);
 
   final ScrollController _scroll;
@@ -176,51 +176,5 @@ class _TextViewerController extends DocumentViewerController {
   }
 
   @override
-  bool get supportsPagination => false;
-
-  @override
-  int? get currentPage => null;
-
-  @override
-  int get pageCount => 0;
-
-  @override
-  Future<void> goToPage(int pageNumber) async {}
-
-  @override
-  Widget buildPageThumbnail(
-    BuildContext context,
-    int pageNumber, {
-    required bool isCurrent,
-  }) => const SizedBox.shrink();
-
-  @override
-  bool get supportsZoom => false;
-
-  @override
-  double get zoom => 1;
-
-  @override
-  double get minZoom => 1;
-
-  @override
-  double get maxZoom => 1;
-
-  @override
-  Future<void> setZoom(double zoom) async {}
-
-  @override
-  Future<void> zoomIn() async {}
-
-  @override
-  Future<void> zoomOut() async {}
-
-  @override
-  void invalidate() {}
-
-  @override
-  DocumentSearchSession? get search => null;
-
-  @override
-  List<DocumentOutlineNode> get outline => const [];
+  DocumentScrollNavigation get scrollNavigation => this;
 }

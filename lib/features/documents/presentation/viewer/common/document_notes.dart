@@ -13,7 +13,7 @@ import 'document_outline.dart';
 abstract final class DocumentNotesSheet {
   static void show({
     required BuildContext context,
-    required DocumentViewerController controller,
+    required DocumentPageNavigation controller,
     required DocumentBookmarksController bookmarks,
     required DocumentHighlightsController highlights,
   }) => AppRotatedSheet.show(
@@ -36,7 +36,7 @@ class _DocumentNotesTabs extends StatelessWidget {
     required this.onDismiss,
   });
 
-  final DocumentViewerController controller;
+  final DocumentPageNavigation controller;
   final DocumentBookmarksController bookmarks;
   final DocumentHighlightsController highlights;
   final VoidCallback onDismiss;
@@ -86,7 +86,7 @@ class DocumentHighlightsView extends StatelessWidget {
   });
 
   final DocumentHighlightsController highlights;
-  final DocumentViewerController viewerController;
+  final DocumentPageNavigation viewerController;
   final VoidCallback onDismiss;
 
   void _goTo(DocumentHighlight highlight) {

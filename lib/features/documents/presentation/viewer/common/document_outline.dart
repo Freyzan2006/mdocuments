@@ -13,7 +13,7 @@ class DocumentOutlineView extends StatelessWidget {
     super.key,
   });
 
-  final DocumentViewerController controller;
+  final DocumentPageNavigation controller;
   final VoidCallback onDismiss;
   final ScrollController? scrollController;
 

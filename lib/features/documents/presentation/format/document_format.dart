@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
-import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/document_highlight.dart';
 
@@ -22,13 +21,13 @@ typedef DocumentViewerOptions = ({
   DocumentMagnifierBuilder buildMagnifier,
   DocumentErrorBannerBuilder buildErrorBanner,
   DocumentLoadingBannerBuilder buildLoadingBanner,
-  PdfProjection docxPdfProjection,
 });
 
 /// The capabilities every readable document format must provide.
 final class DocumentFormat {
   const DocumentFormat({required this.buildViewer, required this.preview});
 
-  final Widget Function(DocumentViewerOptions options) buildViewer;
+  final Widget Function(BuildContext context, DocumentViewerOptions options)
+  buildViewer;
   final DocumentThumbnailEngine preview;
 }

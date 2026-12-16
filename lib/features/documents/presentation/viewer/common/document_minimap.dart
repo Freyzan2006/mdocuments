@@ -20,7 +20,7 @@ abstract final class DocumentMinimapSheet {
 
   static void show({
     required BuildContext context,
-    required DocumentViewerController controller,
+    required DocumentPageNavigation controller,
     required String fileFormatLabel,
   }) => AppRotatedSheet.show(
     context: context,
@@ -47,7 +47,7 @@ class DocumentMinimap extends StatefulWidget {
   static const _crossAxisCount = 3;
   static const _gridCacheExtent = 100.0;
 
-  final DocumentViewerController controller;
+  final DocumentPageNavigation controller;
   final ScrollController? scrollController;
   final String fileFormatLabel;
   final VoidCallback onDismiss;
@@ -176,7 +176,7 @@ class _DocumentMinimapTile extends StatelessWidget {
     required this.onTap,
   });
 
-  final DocumentViewerController controller;
+  final DocumentPageNavigation controller;
   final int pageNumber;
   final bool isCurrent;
   final VoidCallback onTap;

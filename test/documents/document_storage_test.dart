@@ -243,6 +243,28 @@ void main() {
       },
     );
 
+    test(
+      'runs format validation on the staged bytes before publishing',
+      () async {
+        final source = await write(
+          p.join(root.path, 'in', 'test.pdf'),
+          'sample',
+        );
+        final rejecting = DocumentsRepository(
+          validateImport: (type, staged) async {
+            expect(type, DocumentType.pdf);
+            expect(staged.path, isNot(source.path));
+            expect(await staged.readAsString(), 'sample');
+            throw const FormatException('rejected');
+          },
+        );
+
+        await expectLater(rejecting.import(source.path), throwsFormatException);
+        expect(await source.readAsString(), 'sample');
+        expect(await Directory(library).list().toList(), isEmpty);
+      },
+    );
+
     test('lists imported .md and .markdown files as Markdown', () async {
       for (final name in ['Notes.MD', 'Guide.markdown']) {
         final source = await write(p.join(root.path, 'in', name), '# Heading');

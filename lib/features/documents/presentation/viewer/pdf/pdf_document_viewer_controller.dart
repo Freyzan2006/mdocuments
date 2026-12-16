@@ -6,7 +6,8 @@ import 'package:reader_documents/features/documents/presentation/viewer/contract
 
 import 'pdf_document_search_session.dart';
 
-class PdfDocumentViewerController extends DocumentViewerController {
+class PdfDocumentViewerController extends DocumentViewerController
+    implements DocumentPageNavigation, DocumentZoomControls {
   PdfDocumentViewerController(this._raw, this._document) {
     _raw.addListener(notifyListeners);
   }
@@ -21,10 +22,10 @@ class PdfDocumentViewerController extends DocumentViewerController {
   PdfViewerController get rawController => _raw;
 
   @override
-  bool get supportsPagination => true;
+  DocumentPageNavigation get pageNavigation => this;
 
   @override
-  bool get supportsZoom => true;
+  DocumentZoomControls get zoomControls => this;
 
   @override
   int? get currentPage => _raw.pageNumber;
@@ -37,15 +38,10 @@ class PdfDocumentViewerController extends DocumentViewerController {
       _raw.goToPage(pageNumber: pageNumber);
 
   @override
-  void invalidate() => _raw.invalidate();
-
-  @override
   DocumentSearchSession? get search => _search;
 
   @override
   List<DocumentOutlineNode> get outline => _outline;
-
-  static const _zoomStep = 0.1;
 
   @override
   double get zoom => _raw.currentZoom;
@@ -61,12 +57,6 @@ class PdfDocumentViewerController extends DocumentViewerController {
     _raw.centerPosition,
     zoom.clamp(minZoom, maxZoom).toDouble(),
   );
-
-  @override
-  Future<void> zoomIn() => setZoom(zoom + _zoomStep);
-
-  @override
-  Future<void> zoomOut() => setZoom(zoom - _zoomStep);
 
   void attachSearchSession(PdfDocumentSearchSession session) {
     _search = session;

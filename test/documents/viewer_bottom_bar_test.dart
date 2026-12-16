@@ -7,13 +7,14 @@ import 'package:reader_documents/features/documents/presentation/viewer/contract
 
 import '../helpers/test_app.dart';
 
-class _FakeViewer extends DocumentViewerController {
+class _FakeViewer extends DocumentViewerController
+    implements DocumentPageNavigation, DocumentZoomControls {
   int page = 1;
   double _zoom = 1;
   final pagesVisited = <int>[];
 
   @override
-  bool get supportsPagination => true;
+  DocumentPageNavigation get pageNavigation => this;
 
   @override
   int? get currentPage => page;
@@ -36,7 +37,7 @@ class _FakeViewer extends DocumentViewerController {
   }) => const SizedBox.shrink();
 
   @override
-  bool get supportsZoom => true;
+  DocumentZoomControls get zoomControls => this;
 
   @override
   double get zoom => _zoom;
@@ -52,18 +53,6 @@ class _FakeViewer extends DocumentViewerController {
     _zoom = zoom;
     notifyListeners();
   }
-
-  @override
-  Future<void> zoomIn() => setZoom(_zoom + 0.1);
-
-  @override
-  Future<void> zoomOut() => setZoom(_zoom - 0.1);
-
-  @override
-  void invalidate() {}
-
-  @override
-  DocumentSearchSession? get search => null;
 
   @override
   List<DocumentOutlineNode> get outline => const [];

@@ -36,9 +36,9 @@ class DocumentViewerToolbar extends ConsumerWidget {
   final VoidCallback? onExportNotes;
 
   String _meta(AppLocalizations l10n) {
-    final controller = viewerController;
-    return controller != null && controller.supportsPagination
-        ? '${file.type.label} · ${l10n.pageCountShort(controller.pageCount)}'
+    final pages = viewerController?.pageNavigation;
+    return pages != null
+        ? '${file.type.label} · ${l10n.pageCountShort(pages.pageCount)}'
         : file.type.label;
   }
 
@@ -46,6 +46,7 @@ class DocumentViewerToolbar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final controller = viewerController;
+    final pages = controller?.pageNavigation;
     final isFavorite = ref.watch(isFavoriteProvider(file.path));
     final onExportNotes = this.onExportNotes;
 
@@ -93,8 +94,7 @@ class DocumentViewerToolbar extends ConsumerWidget {
             semanticsLabel: l10n.pdfMenuSearch,
             onPressed: onSearch,
           ),
-        if (controller != null &&
-            (controller.supportsPagination || controller.outline.isNotEmpty))
+        if (pages != null)
           AppIconButton(
             icon: AppIcons.tableOfContents,
             semanticsLabel: l10n.pdfMenuNotes,
@@ -110,13 +110,13 @@ class DocumentViewerToolbar extends ConsumerWidget {
               onSelect: () =>
                   DocumentCommands.toggleFavorite(context, ref, file),
             ),
-            if (controller != null && controller.supportsPagination)
+            if (pages != null)
               AppCommandItem(
                 label: l10n.pdfMenuPages,
                 icon: AppIcons.layoutGrid,
                 onSelect: () => DocumentMinimapSheet.show(
                   context: context,
-                  controller: controller,
+                  controller: pages,
                   fileFormatLabel: file.type.label,
                 ),
               ),

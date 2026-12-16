@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/source_code_text.dart';
 
 import '../list/thumbnail/converted_pdf_thumbnail_engine.dart';
@@ -22,14 +23,11 @@ abstract final class DocumentFormatRegistry {
       buildViewer: _pdfViewer,
       preview: PdfDocumentThumbnailEngine(),
     ),
-    DocumentType.docx => DocumentFormat(
+    DocumentType.docx => const DocumentFormat(
       buildViewer: _docxViewer,
       preview: ConvertedPdfThumbnailEngine(
-        projection: (context) => ProviderScope.containerOf(
-          context,
-          listen: false,
-        ).read(docxPdfProjectionProvider),
-        pdf: const PdfDocumentThumbnailEngine(),
+        projection: _docxProjection,
+        pdf: PdfDocumentThumbnailEngine(),
       ),
     ),
     DocumentType.djvu => const DocumentFormat(
@@ -37,17 +35,20 @@ abstract final class DocumentFormatRegistry {
       preview: DjvuDocumentThumbnailEngine(),
     ),
     DocumentType.markdown => const DocumentFormat(
-      buildViewer: _textViewer,
+      buildViewer: _markdownViewer,
       preview: TextDocumentThumbnailEngine(buildContent: _markdownPreview),
     ),
     DocumentType.sourceCode => const DocumentFormat(
-      buildViewer: _textViewer,
+      buildViewer: _sourceCodeViewer,
       preview: TextDocumentThumbnailEngine(buildContent: _sourceCodePreview),
     ),
     DocumentType.other => throw UnsupportedError('Unsupported document type'),
   };
 
-  static Widget _pdfViewer(DocumentViewerOptions options) => PdfDocumentViewer(
+  static Widget _pdfViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => PdfDocumentViewer(
     file: options.file,
     initialPageNumber: options.initialPageNumber,
     highlights: options.highlights,
@@ -61,36 +62,46 @@ abstract final class DocumentFormatRegistry {
     buildLoadingBanner: options.buildLoadingBanner,
   );
 
-  static Widget _docxViewer(DocumentViewerOptions options) =>
-      ConvertedPdfDocumentViewer(
-        file: options.file,
-        initialPageNumber: options.initialPageNumber,
-        highlights: options.highlights,
-        onPageChanged: options.onPageChanged,
-        onReady: options.onReady,
-        onBackgroundTap: options.onBackgroundTap,
-        passwordProvider: options.passwordProvider,
-        buildContextMenu: options.buildContextMenu,
-        buildMagnifier: options.buildMagnifier,
-        buildErrorBanner: options.buildErrorBanner,
-        buildLoadingBanner: options.buildLoadingBanner,
-        projection: options.docxPdfProjection,
-      );
+  static PdfProjection _docxProjection(BuildContext context) =>
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(docxPdfProjectionProvider);
 
-  static Widget _djvuViewer(DocumentViewerOptions options) =>
-      DjvuDocumentViewer(
-        file: options.file,
-        initialPageNumber: options.initialPageNumber,
-        highlights: options.highlights,
-        onPageChanged: options.onPageChanged,
-        onReady: options.onReady,
-        onBackgroundTap: options.onBackgroundTap,
-        passwordProvider: options.passwordProvider,
-        buildContextMenu: options.buildContextMenu,
-        buildMagnifier: options.buildMagnifier,
-        buildErrorBanner: options.buildErrorBanner,
-        buildLoadingBanner: options.buildLoadingBanner,
-      );
+  static Widget _docxViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => ConvertedPdfDocumentViewer(
+    file: options.file,
+    initialPageNumber: options.initialPageNumber,
+    highlights: options.highlights,
+    onPageChanged: options.onPageChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    passwordProvider: options.passwordProvider,
+    buildContextMenu: options.buildContextMenu,
+    buildMagnifier: options.buildMagnifier,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
+    projection: _docxProjection(context),
+  );
+
+  static Widget _djvuViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => DjvuDocumentViewer(
+    file: options.file,
+    initialPageNumber: options.initialPageNumber,
+    highlights: options.highlights,
+    onPageChanged: options.onPageChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    passwordProvider: options.passwordProvider,
+    buildContextMenu: options.buildContextMenu,
+    buildMagnifier: options.buildMagnifier,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
+  );
 
   static Widget _markdownPreview(DocumentFile file, String content) =>
       MarkdownDocumentBody(content: content, preview: true);
@@ -102,25 +113,40 @@ abstract final class DocumentFormatRegistry {
         preview: true,
       );
 
-  static Widget _textViewer(DocumentViewerOptions options) {
-    final file = options.file;
-    final code = file.type == DocumentType.sourceCode;
-    return TextDocumentViewer(
-      file: file,
-      contentWidth: code ? double.infinity : 720,
-      buildContent: (_, content) => code
-          ? SourceCodeView(
-              source: content,
-              language: sourceCodeLanguage(file.name),
-            )
-          : MarkdownDocumentBody(content: content),
-      initialReadingFraction: options.initialReadingFraction,
-      onReadingFractionChanged: options.onReadingFractionChanged,
-      onReady: options.onReady,
-      onBackgroundTap: options.onBackgroundTap,
-      buildContextMenu: options.buildContextMenu,
-      buildErrorBanner: options.buildErrorBanner,
-      buildLoadingBanner: options.buildLoadingBanner,
-    );
-  }
+  static Widget _markdownViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => _textViewer(
+    options,
+    buildContent: (_, content) => MarkdownDocumentBody(content: content),
+  );
+
+  static Widget _sourceCodeViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => _textViewer(
+    options,
+    contentWidth: double.infinity,
+    buildContent: (_, content) => SourceCodeView(
+      source: content,
+      language: sourceCodeLanguage(options.file.name),
+    ),
+  );
+
+  static Widget _textViewer(
+    DocumentViewerOptions options, {
+    required Widget Function(BuildContext, String) buildContent,
+    double contentWidth = 720,
+  }) => TextDocumentViewer(
+    file: options.file,
+    contentWidth: contentWidth,
+    buildContent: buildContent,
+    initialReadingFraction: options.initialReadingFraction,
+    onReadingFractionChanged: options.onReadingFractionChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    buildContextMenu: options.buildContextMenu,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
+  );
 }

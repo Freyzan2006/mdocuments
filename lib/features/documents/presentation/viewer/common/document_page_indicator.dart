@@ -23,12 +23,12 @@ class _DocumentPageIndicatorState extends State<DocumentPageIndicator> {
   }
 
   void _showGoToPageDialog() {
-    final controller = widget.controller;
-    if (controller == null || !controller.supportsPagination) return;
+    final pages = widget.controller?.pageNavigation;
+    if (pages == null) return;
 
     final l10n = AppLocalizations.of(context)!;
-    final currentPage = controller.currentPage ?? 1;
-    final totalPages = controller.pageCount;
+    final currentPage = pages.currentPage ?? 1;
+    final totalPages = pages.pageCount;
 
     _pageInputController.text = currentPage.toString();
 
@@ -57,7 +57,7 @@ class _DocumentPageIndicatorState extends State<DocumentPageIndicator> {
                 autofocus: true,
                 onSubmitted: (value) {
                   if (value != null && value >= 1 && value <= totalPages) {
-                    controller.goToPage(value);
+                    pages.goToPage(value);
                   }
                   Navigator.of(context).pop();
                 },
@@ -81,7 +81,7 @@ class _DocumentPageIndicatorState extends State<DocumentPageIndicator> {
             onPressed: () {
               final value = int.tryParse(_pageInputController.text);
               if (value != null && value >= 1 && value <= totalPages) {
-                controller.goToPage(value);
+                pages.goToPage(value);
               }
               Navigator.of(context).pop();
             },
@@ -96,21 +96,24 @@ class _DocumentPageIndicatorState extends State<DocumentPageIndicator> {
     final controller = widget.controller;
     if (controller == null) return const SizedBox.shrink();
 
-    if (controller.supportsPagination) {
+    final pages = controller.pageNavigation;
+    if (pages != null) {
       // Still nothing to report until the page is known — don't fall through
       // to the percentage here or a paginated document would flash "0%" while
       // it loads.
-      final currentPage = controller.currentPage;
+      final currentPage = pages.currentPage;
       if (currentPage == null) return const SizedBox.shrink();
       return AppTappable(
         onPressed: _showGoToPageDialog,
-        child: _chip('$currentPage / ${controller.pageCount}'),
+        child: _chip('$currentPage / ${pages.pageCount}'),
       );
     }
 
     // No addressable pages: show how far through the document we are. Purely
     // a readout — there is no page to jump to, so it is not tappable.
-    final percent = (controller.readProgress * 100).round().clamp(0, 100);
+    final scroll = controller.scrollNavigation;
+    if (scroll == null) return const SizedBox.shrink();
+    final percent = (scroll.readProgress * 100).round().clamp(0, 100);
     return _chip('$percent%');
   }
 

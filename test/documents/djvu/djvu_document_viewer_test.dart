@@ -83,10 +83,10 @@ void main() {
     await _settle(tester);
 
     expect(controller, isNotNull);
-    expect(controller!.pageCount, 3);
-    expect(controller!.currentPage, 3);
+    expect(controller!.pageNavigation!.pageCount, 3);
+    expect(controller!.pageNavigation!.currentPage, 3);
     expect(pages.last, 3);
-    expect(controller!.outline, hasLength(3));
+    expect(controller!.pageNavigation!.outline, hasLength(3));
     expect(find.byType(DjvuPageImage), findsWidgets);
   });
 
@@ -103,21 +103,21 @@ void main() {
       _viewer(path: _fixture, pages: pages, onReady: (c) => controller = c),
     );
     await _settle(tester);
-    expect(controller!.currentPage, 1);
+    expect(controller!.pageNavigation!.currentPage, 1);
 
-    await controller!.goToPage(2);
+    await controller!.pageNavigation!.goToPage(2);
     await tester.pump();
-    expect(controller!.currentPage, 2);
+    expect(controller!.pageNavigation!.currentPage, 2);
 
-    await controller!.zoomIn();
+    await controller!.zoomControls!.setZoom(1.25);
     await tester.pump();
-    expect(controller!.zoom, greaterThan(1));
-    expect(controller!.currentPage, 2);
+    expect(controller!.zoomControls!.zoom, greaterThan(1));
+    expect(controller!.pageNavigation!.currentPage, 2);
 
-    await controller!.setZoom(100);
-    expect(controller!.zoom, controller!.maxZoom);
-    await controller!.setZoom(0);
-    expect(controller!.zoom, controller!.minZoom);
+    await controller!.zoomControls!.setZoom(100);
+    expect(controller!.zoomControls!.zoom, controller!.zoomControls!.maxZoom);
+    await controller!.zoomControls!.setZoom(0);
+    expect(controller!.zoomControls!.zoom, controller!.zoomControls!.minZoom);
   });
 
   testWidgets('searches the text layer and scrolls to each match', (
@@ -153,7 +153,7 @@ void main() {
     search.goToNextMatch();
     await tester.pump();
     expect(search.currentIndex, 1);
-    expect(controller!.currentPage, 3);
+    expect(controller!.pageNavigation!.currentPage, 3);
   });
 
   testWidgets('draws sharp tiles over the page when zoomed in', (tester) async {
@@ -175,7 +175,7 @@ void main() {
     );
     expect(tiles, findsNothing);
 
-    await controller!.setZoom(3);
+    await controller!.zoomControls!.setZoom(3);
     await _settle(tester);
     expect(tiles, findsWidgets);
     expect(
@@ -183,7 +183,7 @@ void main() {
       {200},
     );
 
-    await controller!.setZoom(1);
+    await controller!.zoomControls!.setZoom(1);
     await _settle(tester);
     expect(tiles, findsNothing);
   });
