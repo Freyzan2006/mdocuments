@@ -10,7 +10,7 @@ import 'font_substitution.dart';
 final class DocxCreatorPdfConverter implements PdfConverter {
   const DocxCreatorPdfConverter({this.fonts = const SubstituteFonts.none()});
 
-  static const pipelineId = 'docx_creator-1.4.0-v5';
+  static const pipelineId = 'docx_creator-1.4.0-v6';
 
   final SubstituteFonts fonts;
 
@@ -20,6 +20,21 @@ final class DocxCreatorPdfConverter implements PdfConverter {
   @override
   Future<Uint8List> toPdf(Uint8List source) async {
     final document = await DocxReader.loadFromBytes(prepareDocxForPdf(source));
+    for (final (index, element) in document.elements.indexed) {
+      if (element is! DocxParagraph) continue;
+      final marker = element.children.singleOrNull;
+      if (marker is DocxRawInline &&
+          marker.content.contains(pdfPageBreakMarker)) {
+        document.elements[index] = const DocxParagraph(
+          children: [],
+          pageBreakBefore: true,
+          spacingBefore: 0,
+          spacingAfter: 0,
+          lineSpacing: 1,
+          lineRule: 'exact',
+        );
+      }
+    }
     final exporter = PdfExporter();
     // The library's one-call DOCX→PDF helper skips embedded fonts.
     for (final font in document.fonts) {
