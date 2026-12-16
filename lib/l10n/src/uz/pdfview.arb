@@ -6,6 +6,7 @@
   "contextMenuSelectAll": "Barchasini tanlash",
   "aiTextCopiedTitle": "Matn nusxalandi",
   "aiTextCopiedDescription": "Uni {provider} ga joylashtiring",
+  "documentSeekProgressHint": "Hujjatdagi joyga o‘tish",
   "minimapJumpToPageHint": "Sahifaga o'tish",
   "pdfSearchHint": "Hujjatdan qidirish",
   "searchNoTextLayer": "Hujjatda matn qatlami yo'q: bu matni tanib olinmagan skan",

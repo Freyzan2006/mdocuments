@@ -9,17 +9,12 @@ import 'document_thumbnail_engine.dart';
 /// result to [pdf].
 final class ConvertedPdfThumbnailEngine implements DocumentThumbnailEngine {
   const ConvertedPdfThumbnailEngine({
-    required this.type,
     required this.projection,
     required this.pdf,
   });
 
-  final DocumentType type;
   final PdfProjection Function(BuildContext context) projection;
   final DocumentThumbnailEngine pdf;
-
-  @override
-  bool supports(DocumentType type) => type == this.type;
 
   @override
   Widget build(BuildContext context, DocumentFile file, {bool preview = true}) {

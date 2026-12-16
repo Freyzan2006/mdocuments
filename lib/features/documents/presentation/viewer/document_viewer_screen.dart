@@ -30,7 +30,7 @@ import 'common/document_viewer_bottom_bar.dart';
 import 'contract/document_text_selection.dart';
 import 'contract/document_viewer_controller.dart';
 import 'document_password_controller.dart';
-import 'document_viewer_factory.dart';
+import '../format/document_format_registry.dart';
 import 'header_visibility_controller.dart';
 
 class DocumentViewerScreen extends ConsumerStatefulWidget {
@@ -275,7 +275,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         heroTag: DocumentPageHeroTag.of(file),
       );
     }
-    return DocumentViewerFactory.build(
+    return DocumentFormatRegistry.forType(file.type).buildViewer((
       file: file,
       initialPageNumber:
           _viewerController?.currentPage ?? _pageProgress?.initialPosition ?? 1,
@@ -304,7 +304,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         heroTag: DocumentPageHeroTag.of(file),
       ),
       docxPdfProjection: ref.read(docxPdfProjectionProvider),
-    );
+    ));
   }
 
   @override

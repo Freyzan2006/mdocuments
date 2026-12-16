@@ -1,14 +1,18 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/repositories/reading_offset_repository.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/common/document_context_menu.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_bottom_bar.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/common/document_viewer_header_overlay.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -68,12 +72,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final dir = Directory.systemTemp.createTempSync('markdown_viewer_test');
     addTearDown(() => dir.deleteSync(recursive: true));
+    const example = "void main() {\n  print('Hello');\n}";
     final markdown = File('${dir.path}/notes.md')
       ..writeAsStringSync(
         [
           '# Markdown heading',
           '',
           ...List.generate(100, (index) => 'Paragraph ${index + 1}\n'),
+          '```dart\n$example\n```',
         ].join('\n'),
       );
     final file = DocumentFile(
@@ -114,6 +120,57 @@ void main() {
     expect(find.byType(SelectionArea), findsOneWidget);
     expect(find.byType(DocumentPageScrubber), findsNothing);
 
+    final bars = find.byType(DocumentViewerHeaderOverlay);
+    final selection = tester.getRect(find.byType(SelectionArea));
+    final paragraph = find.text('Paragraph 1', findRichText: true);
+    final blank = Offset(selection.right - 4, tester.getCenter(paragraph).dy);
+
+    await tester.tapAt(Offset(selection.left / 2, blank.dy));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<DocumentViewerHeaderOverlay>(bars)
+          .map((bar) => bar.visible),
+      [false, false],
+    );
+    await tester.tapAt(blank);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<DocumentViewerHeaderOverlay>(bars)
+          .map((bar) => bar.visible),
+      [true, true],
+    );
+
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    await tester.longPressAt(
+      tester.getTopLeft(paragraph) + const Offset(20, 8),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(DocumentContextMenu), findsOneWidget);
+    expect(find.text('Highlight'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select All'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(DocumentContextMenuButton, 'Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, contains('Markdown heading'));
+    expect(copied, contains('Paragraph 100'));
+    expect(find.byType(DocumentContextMenu), findsNothing);
+
     final scrollable = find.ancestor(
       of: body,
       matching: find.byType(Scrollable),
@@ -121,8 +178,38 @@ void main() {
     await tester.drag(scrollable, const Offset(0, -340));
     await tester.pumpAndSettle();
     final position = tester.state<ScrollableState>(scrollable).position;
+    final slider = find.byType(AppSlider);
+    expect(
+      tester.widget<AppSlider>(slider).value,
+      closeTo(position.pixels / position.maxScrollExtent, 0.001),
+    );
+
+    final track = tester.getRect(slider);
+    await tester.tapAt(Offset(track.right - 1, track.center.dy));
+    await tester.pumpAndSettle();
+    expect(position.pixels, closeTo(position.maxScrollExtent, 0.001));
+
+    final code = find.text(example, findRichText: true);
+    final syntax = tester.widget<RichText>(code).text;
+    final bodyColor = tester.element(code).tokens.palette.ink;
+    Iterable<Color> colors(InlineSpan span) sync* {
+      if (span.style?.color case final color?) yield color;
+      if (span is TextSpan) {
+        for (final child in span.children ?? const <InlineSpan>[]) {
+          yield* colors(child);
+        }
+      }
+    }
+
+    expect(colors(syntax).any((color) => color != bodyColor), isTrue);
+    await tester.tap(find.widgetWithText(AppButton, 'Copy'));
+    await tester.pumpAndSettle();
+    expect(copied, '$example\n');
+
+    await tester.tapAt(track.center);
+    await tester.pumpAndSettle();
     final fraction = position.pixels / position.maxScrollExtent;
-    expect(fraction, greaterThan(0));
+    expect(fraction, closeTo(0.5, 0.001));
 
     open.value = false;
     await tester.pumpAndSettle();
@@ -139,5 +226,6 @@ void main() {
       restored.pixels / restored.maxScrollExtent,
       closeTo(fraction, 0.001),
     );
+    expect(tester.widget<AppSlider>(slider).value, closeTo(fraction, 0.001));
   });
 }

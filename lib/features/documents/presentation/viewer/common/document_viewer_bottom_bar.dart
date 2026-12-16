@@ -42,7 +42,13 @@ class DocumentViewerBottomBar extends StatelessWidget {
         spacing: AppSpacing.xs,
         children: [
           if (paginated && controller.pageCount > 1)
-            DocumentPageScrubber(controller: controller),
+            DocumentPageScrubber(controller: controller)
+          else if (controller != null && controller.canSeekReadingProgress)
+            AppSlider(
+              value: controller.readProgress,
+              semanticsLabel: l10n.documentSeekProgressHint,
+              onChanged: controller.seekToReadingProgress,
+            ),
           Row(
             children: [
               if (paginated)
