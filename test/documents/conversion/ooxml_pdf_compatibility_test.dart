@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:reader_documents/features/documents/data/conversion/docx/ooxml_run_splitter.dart';
+import 'package:reader_documents/features/documents/data/conversion/docx/ooxml_pdf_compatibility.dart';
 
 const _ns =
     'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
@@ -27,7 +27,7 @@ String _body(Uint8List docx) {
 
 void main() {
   test('splits a run into one run per content element', () {
-    final out = splitMixedRuns(
+    final out = prepareDocxForPdf(
       _docx(
         '<w:p><w:r><w:rPr><w:b/></w:rPr>'
         '<w:t>one</w:t><w:br/><w:tab/><w:t>two</w:t></w:r></w:p>',
@@ -45,7 +45,7 @@ void main() {
   });
 
   test('maps elements the reader drops onto ones it understands', () {
-    final out = splitMixedRuns(
+    final out = prepareDocxForPdf(
       _docx('<w:p><w:r><w:t>a</w:t><w:noBreakHyphen/><w:cr/></w:r></w:p>'),
     );
     expect(_body(out), contains('<w:t>‑</w:t>'));
@@ -54,6 +54,6 @@ void main() {
 
   test('leaves simple runs and the rest of the package untouched', () {
     final source = _docx('<w:p><w:r><w:t>plain</w:t></w:r></w:p>');
-    expect(identical(splitMixedRuns(source), source), isTrue);
+    expect(identical(prepareDocxForPdf(source), source), isTrue);
   });
 }
