@@ -6,11 +6,12 @@ import '../docx/ooxml_pdf_compatibility.dart';
 import '../fonts/substitute_fonts.dart';
 import '../pdf_converter.dart';
 import 'font_substitution.dart';
+import 'table_layout.dart';
 
 final class DocxCreatorPdfConverter implements PdfConverter {
   const DocxCreatorPdfConverter({this.fonts = const SubstituteFonts.none()});
 
-  static const pipelineId = 'docx_creator-1.4.0-v7';
+  static const pipelineId = 'docx_creator-1.4.0-v8';
 
   final SubstituteFonts fonts;
 
@@ -45,7 +46,9 @@ final class DocxCreatorPdfConverter implements PdfConverter {
     for (final font in document.fonts) {
       exporter.registerFont(font.familyName, font.bytes);
     }
-    return exporter.exportToBytes(substituteFonts(document, fonts, exporter));
+    final prepared = substituteFonts(document, fonts, exporter);
+    prepareTablesForPdf(prepared, exporter);
+    return exporter.exportToBytes(prepared);
   }
 
   Future<Uint8List> _fitCoverCaption(
