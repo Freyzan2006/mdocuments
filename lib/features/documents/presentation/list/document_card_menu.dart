@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/documents/application/document_conversion.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../application/documents_providers.dart';
 import '../actions/document_commands.dart';
+import '../actions/document_conversion_action.dart';
 import '../actions/document_rename.dart';
 import '../actions/document_sharing.dart';
 import '../tags/tag_editor.dart';
@@ -136,6 +138,15 @@ class _DocumentCardMenuView extends ConsumerWidget {
                     onTap: () =>
                         closeAnd(() async => DocumentSharing.share(file)),
                   ),
+                  if (DocumentConversion.forType(file.type).isNotEmpty)
+                    AppListItem(
+                      title: l10n.documentConvertAction,
+                      leading: AppIcons.fileText,
+                      onTap: () => closeAnd(
+                        () =>
+                            DocumentConversionAction.show(actionContext, file),
+                      ),
+                    ),
                   AppListItem(
                     title: l10n.resetProgressAction,
                     leading: AppIcons.rotateCw,

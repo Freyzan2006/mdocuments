@@ -1,4 +1,20 @@
 {
+  "documentConversionPdfHint": "Word text will be editable. Complex layouts may change.",
+  "documentConversionNeedsOcr": "This PDF has no extractable text. Scans require text recognition.",
+  "documentConversionProtectedPdf": "This PDF is protected.",
+  "documentConvertAction": "Convert",
+  "documentConversionCreate": "Create {format}",
+  "documentConversionProgress": "Converting document…",
+  "documentConversionDone": "Converted document saved",
+  "documentConversionError": "Could not convert the document",
+  "documentConversionOpen": "Open",
+  "@documentConversionCreate": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
   "documentsTitle": "Documents",
   "documentsSearchHint": "Search by name…",
   "filterAll": "All",

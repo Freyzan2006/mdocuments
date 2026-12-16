@@ -14,6 +14,7 @@ final class FileConvertedPdfCache implements ConvertedPdfCache {
 
   final Future<Directory> Function() resolveDirectory;
   final int maxFiles;
+  static Future<void> _writes = Future<void>.value();
 
   @override
   Future<String?> lookup(String key) async {
@@ -22,7 +23,14 @@ final class FileConvertedPdfCache implements ConvertedPdfCache {
   }
 
   @override
-  Future<String> store(String key, Uint8List pdf) async {
+  Future<String> store(String key, Uint8List pdf) {
+    // Pruning must not remove a temporary file another conversion is writing.
+    final pending = _writes.then((_) => _store(key, pdf));
+    _writes = pending.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return pending;
+  }
+
+  Future<String> _store(String key, Uint8List pdf) async {
     final dir = await resolveDirectory();
     final target = File(p.join(dir.path, _fileName(key)));
     await _prune(dir);

@@ -125,7 +125,7 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
                             child: Text(l10n.openDocuments),
                           ),
                         ),
-                  onOpen: (file) => DocumentCommands.open(context, ref, file),
+                  onOpen: (file) => DocumentCommands.open(context, file),
                   confirmDelete: (file) =>
                       DocumentCommands.confirmDelete(context, file),
                   onDelete: (file) =>

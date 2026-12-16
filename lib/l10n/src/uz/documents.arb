@@ -1,4 +1,13 @@
 {
+  "documentConversionPdfHint": "Word faylidagi matnni tahrirlash mumkin. Murakkab joylashuv o‘zgarishi mumkin.",
+  "documentConversionNeedsOcr": "PDF faylda ajratib olinadigan matn yo‘q. Skanerlangan hujjatlar matnni tanib olishni talab qiladi.",
+  "documentConversionProtectedPdf": "Bu PDF fayl himoyalangan.",
+  "documentConvertAction": "Formatni o‘zgartirish",
+  "documentConversionCreate": "{format} yaratish",
+  "documentConversionProgress": "Hujjat konvertatsiya qilinmoqda…",
+  "documentConversionDone": "Konvertatsiya qilingan hujjat saqlandi",
+  "documentConversionError": "Hujjatni konvertatsiya qilib bo‘lmadi",
+  "documentConversionOpen": "Ochish",
   "documentsTitle": "Hujjatlar",
   "documentsSearchHint": "Nomi bo'yicha qidirish…",
   "filterAll": "Barchasi",

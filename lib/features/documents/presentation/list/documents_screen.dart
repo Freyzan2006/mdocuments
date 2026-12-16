@@ -106,7 +106,7 @@ class _DocumentsScreenState extends ConsumerState<DocumentsScreen> {
                     documents: documents,
                     emptyMessage: l10n.documentsEmpty,
                     layout: layout,
-                    onOpen: (file) => DocumentCommands.open(context, ref, file),
+                    onOpen: (file) => DocumentCommands.open(context, file),
                     confirmDelete: (file) =>
                         DocumentCommands.confirmDelete(context, file),
                     onDelete: (file) =>

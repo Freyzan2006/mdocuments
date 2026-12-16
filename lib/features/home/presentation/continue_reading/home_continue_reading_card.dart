@@ -30,7 +30,7 @@ class HomeContinueReadingCard extends ConsumerWidget {
       progress: progress,
       thumbnail: DocumentThumbnail.of(file),
       heroTag: DocumentPageHeroTag.of(file),
-      onTap: onTap ?? () => DocumentCommands.open(context, ref, file),
+      onTap: onTap ?? () => DocumentCommands.open(context, file),
     );
   }
 }

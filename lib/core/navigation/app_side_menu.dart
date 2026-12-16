@@ -29,7 +29,7 @@ class AppSideMenuActions {
   Future<void> openDocument(DocumentFile file) async {
     await controller.close();
     if (!context.mounted) return;
-    await DocumentCommands.open(context, ref, file);
+    await DocumentCommands.open(context, file);
   }
 
   Future<void> importDocument() async {

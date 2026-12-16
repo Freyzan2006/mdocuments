@@ -1,11 +1,17 @@
 import 'dart:io';
 
+import 'package:docx_creator/docx_creator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:reader_documents/core/storage/document_keys.dart';
+import 'package:reader_documents/features/documents/application/document_conversion.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
+import 'package:reader_documents/features/documents/data/conversion/cached_pdf_projection.dart';
+import 'package:reader_documents/features/documents/data/conversion/docx_creator/docx_creator_pdf_converter.dart';
+import 'package:reader_documents/features/documents/data/conversion/document_conversion_failure.dart';
+import 'package:reader_documents/features/documents/data/conversion/file_converted_pdf_cache.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/models/tag_color.dart';
 import 'package:reader_documents/features/documents/data/repositories/document_data_stores.dart';
@@ -106,6 +112,107 @@ void main() {
         path: ['math'],
       });
     });
+  });
+
+  test(
+    'converts DOCX to a separate PDF without overwriting either file',
+    () async {
+      final projection = CachedPdfProjection(
+        converter: const DocxCreatorPdfConverter(),
+        cache: FileConvertedPdfCache(
+          resolveDirectory: () =>
+              Directory(p.join(root.path, 'pdf_cache')).create(),
+        ),
+      );
+      final container = ProviderContainer(
+        overrides: [docxPdfProjectionProvider.overrideWithValue(projection)],
+      );
+      addTearDown(container.dispose);
+
+      const repository = DocumentsRepository();
+      final document = await repository.import(
+        'test/fixtures/docx/tables.docx',
+      );
+      final originalBytes = await File(document.path).readAsBytes();
+      final existing = await write(
+        p.join(library, 'tables.pdf'),
+        'existing PDF',
+      );
+
+      final conversions = container.read(documentConversionProvider.notifier);
+      const conversion = DocumentConversion.docxToPdf;
+      final pending = conversions.convert(document, conversion);
+      expect(container.read(documentConversionProvider), {
+        (document.path, conversion),
+      });
+      expect(await conversions.convert(document, conversion), isNull);
+      final result = (await pending)!;
+
+      expect(result.name, 'tables (2).pdf');
+      expect(result.type, DocumentType.pdf);
+      expect(await File(result.path).openRead(0, 5).first, '%PDF-'.codeUnits);
+      expect(await File(document.path).readAsBytes(), originalBytes);
+      expect(await existing.readAsString(), 'existing PDF');
+      expect(
+        await File(await projection.pdfPathFor(document)).exists(),
+        isTrue,
+      );
+      expect(container.read(documentConversionProvider), isEmpty);
+      expect(
+        container.read(documentsProvider).requireValue.map((file) => file.path),
+        contains(result.path),
+      );
+    },
+  );
+
+  test('converts PDF text into editable DOCX with a separate file', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    const text = 'This paragraph can be edited.';
+    final source = File(p.join(root.path, 'letter.pdf'));
+    await source.writeAsBytes(
+      PdfExporter().exportToBytes(docx().p(text).build()),
+    );
+    final file = await const DocumentsRepository().import(source.path);
+
+    final result = (await container
+        .read(documentConversionProvider.notifier)
+        .convert(file, DocumentConversion.pdfToDocx))!;
+    final doc = await DocxReader.loadFromBytes(
+      await File(result.path).readAsBytes(),
+    );
+
+    expect(result.name, 'letter.docx');
+    expect(result.type, DocumentType.docx);
+    expect(File(file.path).existsSync(), isTrue);
+    expect(
+      doc.elements
+          .whereType<DocxParagraph>()
+          .expand((paragraph) => paragraph.children)
+          .whereType<DocxText>()
+          .map((run) => run.content)
+          .join(),
+      contains(text),
+    );
+  });
+
+  test('a PDF without text reports that OCR is needed', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final source = File(p.join(root.path, 'blank.pdf'));
+    await source.writeAsBytes(
+      PdfExporter().exportToBytes(docx().p('').build()),
+    );
+    const repository = DocumentsRepository();
+    final file = await repository.import(source.path);
+    await expectLater(
+      container
+          .read(documentConversionProvider.notifier)
+          .convert(file, DocumentConversion.pdfToDocx),
+      throwsA(DocumentConversionFailure.noEditableText),
+    );
+    expect((await repository.list()).map((file) => file.name), ['blank.pdf']);
+    expect(container.read(documentConversionProvider), isEmpty);
   });
 
   group('DocumentsRepository.import', () {

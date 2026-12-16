@@ -9,6 +9,8 @@ import '../models/document_file.dart';
 class DocumentsRepository extends DirectoryFileStore {
   const DocumentsRepository();
 
+  static Future<void> _imports = Future<void>.value();
+
   @override
   String get directoryName => 'documents';
 
@@ -36,24 +38,44 @@ class DocumentsRepository extends DirectoryFileStore {
   /// bytes the existing document is returned as is, keeping its highlights
   /// and progress; otherwise the copy becomes `name (2).ext`.
   ///
+  /// [fileName] supplies the destination name for a generated file.
+  ///
   /// With [consumeSource] the source is deleted afterwards when it is a
   /// temporary copy in the app's cache, as the file picker and the share
   /// sheet make; a file anywhere else is never touched.
   Future<DocumentFile> import(
     String sourcePath, {
     bool consumeSource = false,
-  }) async {
+    String? fileName,
+  }) {
+    final pending = _imports.then(
+      (_) => _import(sourcePath, consumeSource, fileName),
+    );
+    _imports = pending.then<void>((_) {}, onError: (Object _, StackTrace _) {});
+    return pending;
+  }
+
+  Future<DocumentFile> _import(
+    String sourcePath,
+    bool consumeSource,
+    String? fileName,
+  ) async {
     final dir = await resolveDirectory();
     final source = File(sourcePath);
-    final existing = File(p.join(dir.path, p.basename(sourcePath)));
+    final name = p.basename(fileName ?? sourcePath);
+    final existing = File(p.join(dir.path, name));
     final File document;
     if (p.equals(source.path, existing.path) ||
         await _sameContent(source, existing)) {
       document = existing;
     } else {
-      document = await source.copy(
-        await _freePath(dir, p.basename(sourcePath)),
-      );
+      final staging = await dir.createTemp('.import-');
+      try {
+        final copy = await source.copy(p.join(staging.path, name));
+        document = await copy.rename(await _freePath(dir, name));
+      } finally {
+        await staging.delete(recursive: true);
+      }
     }
     if (consumeSource && !p.equals(source.path, document.path)) {
       await _deleteIfTemporary(source);

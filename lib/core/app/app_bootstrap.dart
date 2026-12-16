@@ -136,7 +136,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap>
       if (selected == null || !mounted) return;
 
       if (!_splashGone) setState(() => _openingName = selected.name);
-      await DocumentCommands.open(context, ref, selected);
+      await DocumentCommands.open(context, selected);
     } finally {
       _openingPath = null;
     }

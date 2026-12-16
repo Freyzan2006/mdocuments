@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
+import 'package:reader_documents/features/documents/application/document_conversion.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../actions/document_commands.dart';
+import '../../actions/document_conversion_action.dart';
 import '../../actions/document_rename.dart';
 import '../../actions/document_sharing.dart';
 import '../contract/document_viewer_controller.dart';
@@ -134,6 +136,12 @@ class DocumentViewerToolbar extends ConsumerWidget {
               icon: AppIcons.share2,
               onSelect: () => DocumentSharing.share(file),
             ),
+            if (DocumentConversion.forType(file.type).isNotEmpty)
+              AppCommandItem(
+                label: l10n.documentConvertAction,
+                icon: AppIcons.fileText,
+                onSelect: () => DocumentConversionAction.show(context, file),
+              ),
             AppCommandItem(
               label: l10n.pdfMenuScreenshot,
               icon: AppIcons.camera,

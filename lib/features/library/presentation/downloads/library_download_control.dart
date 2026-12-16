@@ -53,7 +53,7 @@ class LibraryDownloadControl extends ConsumerWidget {
         size: AppButtonSize.sm,
         variant: AppButtonVariant.ghost,
         mainAxisSize: MainAxisSize.min,
-        onPressed: () => DocumentCommands.open(context, ref, document),
+        onPressed: () => DocumentCommands.open(context, document),
         child: Text(l10n.libraryOpen),
       ),
       LibraryDownloadStatus.failed => AppIconButton(
