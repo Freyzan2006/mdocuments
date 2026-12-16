@@ -52,32 +52,36 @@ class _SourceCodeViewState extends State<SourceCodeView> {
               child: CopyCodeButton(source: widget.source),
             ),
           ),
-        Scrollbar(
-          controller: _scroll,
-          child: SingleChildScrollView(
+        // A short code block leaves the rest of the row tappable.
+        Align(
+          alignment: AlignmentDirectional.topStart,
+          child: Scrollbar(
             controller: _scroll,
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.md,
-              children: [
-                SelectionContainer.disabled(
-                  child: ExcludeSemantics(
-                    child: Text(
-                      _lineNumbers,
-                      textAlign: TextAlign.right,
-                      style: style.copyWith(color: palette.ink3),
-                      strutStyle: strut,
+            child: SingleChildScrollView(
+              controller: _scroll,
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.md,
+                children: [
+                  SelectionContainer.disabled(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        _lineNumbers,
+                        textAlign: TextAlign.right,
+                        style: style.copyWith(color: palette.ink3),
+                        strutStyle: strut,
+                      ),
                     ),
                   ),
-                ),
-                Text.rich(
-                  _syntax.span(palette),
-                  style: style,
-                  strutStyle: strut,
-                  textDirection: TextDirection.ltr,
-                ),
-              ],
+                  Text.rich(
+                    _syntax.span(palette),
+                    style: style,
+                    strutStyle: strut,
+                    textDirection: TextDirection.ltr,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

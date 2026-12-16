@@ -267,6 +267,31 @@ void main() {
     final ink = tester.element(body).tokens.palette.ink;
     expect(_spanColors(span).any((color) => color != ink), isTrue);
 
+    final bars = find.byType(DocumentViewerHeaderOverlay);
+    final reader = tester.getRect(find.byType(SourceCodeView));
+    final codeRect = tester.getRect(body);
+    final blank = Offset(
+      (codeRect.right + reader.right) / 2,
+      codeRect.center.dy,
+    );
+    final pageMargin = Offset(reader.left / 2, blank.dy);
+    await tester.tapAt(pageMargin);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<DocumentViewerHeaderOverlay>(bars)
+          .map((bar) => bar.visible),
+      [false, false],
+    );
+    await tester.tapAt(blank);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widgetList<DocumentViewerHeaderOverlay>(bars)
+          .map((bar) => bar.visible),
+      [true, true],
+    );
+
     String? copied;
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -281,5 +306,27 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'Copy'));
     await tester.pumpAndSettle();
     expect(copied, source);
+  });
+
+  testWidgets('long source lines still scroll horizontally', (tester) async {
+    await pumpTestApp(
+      tester,
+      Center(
+        child: SizedBox(
+          width: 220,
+          child: SourceCodeView(
+            source: 'long_identifier' * 50,
+            language: 'rust',
+          ),
+        ),
+      ),
+    );
+    final scrollable = find.byType(Scrollable);
+    final position = tester.state<ScrollableState>(scrollable).position;
+    expect(position.maxScrollExtent, greaterThan(0));
+
+    await tester.drag(scrollable, const Offset(-120, 0));
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
   });
 }
