@@ -7,6 +7,7 @@ import 'package:reader_documents/features/documents/data/doc/doc_text.dart';
 import 'package:reader_documents/features/documents/data/document_import_validator.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/presentation/format/document_format_registry.dart';
+import 'package:reader_documents/features/documents/presentation/viewer/doc/word_document_body.dart';
 import 'package:reader_documents/features/documents/presentation/viewer/document_viewer_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,6 +28,10 @@ void main() {
       expect(text, contains(_firstParagraph));
       expect(text, contains(_secondParagraph));
       expect(await readDocText(file.path, maxBytes: 3), 'П');
+      final formatted = await readDocMarkdown(file.path);
+      expect(formatted, contains('$_firstParagraph\n\n$_secondParagraph'));
+      final excerpt = await readDocMarkdown(file.path, maxBytes: 27);
+      expect(excerpt.trim(), _firstParagraph);
     },
   );
 
@@ -39,6 +44,50 @@ void main() {
       DocumentImportValidator.validate(DocumentType.doc, file),
       throwsA(isA<UnreadableDocDocument>()),
     );
+  });
+
+  testWidgets('Word body lays out headings, lists and multiline table cells', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 680)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpTestApp(
+      tester,
+      const WordDocumentBody(
+        content: '''
+# Heading
+
+Main paragraph.
+
+- Bulleted item
+
+3. Numbered item
+
+| First | Second | Third |
+| --- | --- | --- |
+| First line<br>Second line | Value | Last column |
+''',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Heading', findRichText: true), findsOneWidget);
+    expect(find.text('Bulleted item', findRichText: true), findsOneWidget);
+    expect(find.text('3.', findRichText: true), findsOneWidget);
+    expect(find.text('Numbered item', findRichText: true), findsOneWidget);
+    expect(find.byType(Table), findsOneWidget);
+    expect(
+      find.text('First line\nSecond line', findRichText: true),
+      findsOneWidget,
+    );
+    final scroll = tester.widget<SingleChildScrollView>(
+      find.byType(SingleChildScrollView),
+    );
+    expect(scroll.scrollDirection, Axis.horizontal);
+    expect(scroll.controller!.position.maxScrollExtent, greaterThan(0));
   });
 
   for (final preview in [true, false]) {
