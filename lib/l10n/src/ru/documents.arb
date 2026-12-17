@@ -1,4 +1,5 @@
 {
+  "unreadableDocDocument": "Не удалось прочитать DOC. Возможно, файл повреждён или защищён паролем.",
   "invalidUtf8DocumentText": "Выберите текстовый файл в кодировке UTF-8.",
   "documentConversionPdfHint": "Текст в Word можно редактировать. Сложная вёрстка может измениться.",
   "documentConversionNeedsOcr": "В PDF не найден текст. Для сканов нужно распознавание.",

@@ -16,14 +16,32 @@ DocxBuiltDocument substituteFonts(
   final embedded = {for (final f in document.fonts) f.familyName.toLowerCase()};
   final registered = <String>{};
   final theme = document.theme?.fonts;
+  final styles = document.theme?.styles ?? const <String, DocxStyle>{};
   final fallback = _resolve(
     document.theme?.defaultRunStyle?.fontFamily,
     document.theme?.defaultRunStyle?.fonts,
     theme,
   );
 
-  DocxText text(DocxText run) {
-    final family = _resolve(run.fontFamily, run.fonts, theme) ?? fallback;
+  String? paragraphFamily(String? styleId) {
+    final visited = <String>{};
+    while (styleId != null && visited.add(styleId)) {
+      final style = styles[styleId];
+      if (style == null) break;
+      final family = _resolve(null, style.fonts, theme);
+      if (family != null) return family;
+      styleId = style.basedOn;
+    }
+    return null;
+  }
+
+  DocxText text(DocxText run, String? inheritedFamily) {
+    final runFamily = _resolve(null, run.fonts, theme);
+    final family =
+        runFamily ??
+        (_latinAndCyrillic.hasMatch(run.content) ? inheritedFamily : null) ??
+        run.fontFamily ??
+        fallback;
     if (family != null && embedded.contains(family.toLowerCase())) return run;
 
     final substitute = substituteFor(family);
@@ -38,14 +56,21 @@ DocxBuiltDocument substituteFonts(
     return run.copyWith(fontFamily: name);
   }
 
-  List<DocxInline> inlines(List<DocxInline> nodes) => [
-    for (final node in nodes) node is DocxText ? text(node) : node,
-  ];
+  List<DocxInline> inlines(List<DocxInline> nodes, {String? inheritedFamily}) =>
+      [
+        for (final node in nodes)
+          node is DocxText ? text(node, inheritedFamily) : node,
+      ];
 
   late final List<DocxBlock> Function(List<DocxBlock>) blocks;
 
   DocxNode node(DocxNode node) => switch (node) {
-    DocxParagraph p => p.copyWith(children: inlines(p.children)),
+    DocxParagraph p => p.copyWith(
+      children: inlines(
+        p.children,
+        inheritedFamily: paragraphFamily(p.styleId),
+      ),
+    ),
     DocxList l => l.copyWith(
       items: [
         for (final item in l.items)
@@ -106,10 +131,15 @@ DocxBuiltDocument substituteFonts(
   );
 }
 
+final _latinAndCyrillic = RegExp(
+  r'^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}]*$',
+  unicode: true,
+);
+
 String? _resolve(String? family, DocxFont? fonts, DocxThemeFonts? theme) {
   if (family != null) return family;
-  if (fonts?.ascii case final ascii?) return ascii;
-  return switch (fonts?.asciiTheme) {
+  if ((fonts?.ascii ?? fonts?.hAnsi) case final latin?) return latin;
+  return switch (fonts?.asciiTheme ?? fonts?.hAnsiTheme) {
     null => null,
     final ref when ref.startsWith('major') => theme?.majorLatin,
     _ => theme?.minorLatin,

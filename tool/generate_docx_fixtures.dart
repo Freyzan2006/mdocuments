@@ -160,15 +160,25 @@ const _numbering =
       <w:pPr><w:ind w:left="1440" w:hanging="360"/></w:pPr>
     </w:lvl>
   </w:abstractNum>
+  <w:abstractNum w:abstractNumId="1">
+    <w:lvl w:ilvl="0">
+      <w:numFmt w:val="bullet"/>
+      <w:lvlText w:val="&#xF0B7;"/>
+      <w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>
+      <w:rPr><w:rFonts w:ascii="Symbol" w:hAnsi="Symbol"/></w:rPr>
+    </w:lvl>
+  </w:abstractNum>
   <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>
+  <w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>
 </w:numbering>''';
 
-String _numberedParagraph(int level, String text) => _paragraph(
-  _run(text),
-  pPr:
-      '<w:pPr><w:numPr><w:ilvl w:val="$level"/>'
-      '<w:numId w:val="1"/></w:numPr></w:pPr>',
-);
+String _numberedParagraph(int level, String text, {int numId = 1}) =>
+    _paragraph(
+      _run(text),
+      pPr:
+          '<w:pPr><w:numPr><w:ilvl w:val="$level"/>'
+          '<w:numId w:val="$numId"/></w:numPr></w:pPr>',
+    );
 
 String _lists() => _document(
   [
@@ -176,6 +186,7 @@ String _lists() => _document(
     _numberedParagraph(1, 'Nested one'),
     _numberedParagraph(1, 'Nested two'),
     _numberedParagraph(0, 'Second'),
+    _numberedParagraph(0, 'Symbol bullet item', numId: 2),
   ].join(),
 );
 

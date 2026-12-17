@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/application/documents_providers.dart';
+import 'package:reader_documents/features/documents/data/doc/doc_text.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
 import 'package:reader_documents/features/documents/data/conversion/pdf_projection.dart';
 import 'package:reader_documents/features/documents/data/models/source_code_language.dart';
@@ -29,6 +30,13 @@ abstract final class DocumentFormatRegistry {
       preview: ConvertedPdfThumbnailEngine(
         projection: _docxProjection,
         pdf: PdfDocumentThumbnailEngine(),
+      ),
+    ),
+    DocumentType.doc => const DocumentFormat(
+      buildViewer: _docViewer,
+      preview: TextDocumentThumbnailEngine(
+        buildContent: _plainTextPreview,
+        readExcerpt: _docExcerpt,
       ),
     ),
     DocumentType.djvu => const DocumentFormat(
@@ -121,6 +129,18 @@ abstract final class DocumentFormatRegistry {
     DocumentViewerOptions options,
   ) => _textViewer(options, buildContent: _plainTextBody);
 
+  static Future<String> _docExcerpt(String path, int maxBytes) =>
+      readDocText(path, maxBytes: maxBytes);
+
+  static Widget _docViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => _textViewer(
+    options,
+    buildContent: _plainTextBody,
+    readContent: readDocText,
+  );
+
   static Widget _markdownPreview(DocumentFile file, String content) =>
       MarkdownDocumentBody(content: content, preview: true);
 
@@ -154,11 +174,13 @@ abstract final class DocumentFormatRegistry {
   static Widget _textViewer(
     DocumentViewerOptions options, {
     required Widget Function(BuildContext, String) buildContent,
+    Future<String> Function(String path)? readContent,
     double contentWidth = 720,
   }) => TextDocumentViewer(
     file: options.file,
     contentWidth: contentWidth,
     buildContent: buildContent,
+    readContent: readContent,
     initialReadingFraction: options.initialReadingFraction,
     onReadingFractionChanged: options.onReadingFractionChanged,
     onReady: options.onReady,
