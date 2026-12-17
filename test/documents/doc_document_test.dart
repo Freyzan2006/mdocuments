@@ -123,6 +123,26 @@ Main paragraph.
     expect(scroll.controller!.position.maxScrollExtent, greaterThan(0));
   });
 
+  testWidgets('Word underline renders as styling instead of markup', (
+    tester,
+  ) async {
+    await pumpTestApp(
+      tester,
+      const WordDocumentBody(content: '<u>**Article title**</u>'),
+    );
+    final title = find.byWidgetPredicate(
+      (widget) =>
+          widget is RichText && widget.text.toPlainText() == 'Article title',
+    );
+    expect(title, findsOneWidget);
+    var underlined = false;
+    tester.widget<RichText>(title).text.visitChildren((span) {
+      underlined |= span.style?.decoration == TextDecoration.underline;
+      return true;
+    });
+    expect(underlined, isTrue);
+  });
+
   for (final preview in [true, false]) {
     testWidgets(
       'DOC ${preview ? 'preview' : 'reader'} displays extracted text',

@@ -27,25 +27,60 @@ class WordDocumentBody extends StatelessWidget {
   final bool preview;
 
   @override
-  Widget build(BuildContext context) => MarkdownBody(
-    data: content,
-    extensionSet: _wordMarkup,
-    styleSheet: markdownDocumentStyle(context)
-        .copyWith(tableColumnWidth: const FixedColumnWidth(156)),
-    inlineSyntaxes: [_TableLineBreak()],
-    onTapLink: preview ? null : openDocumentWebLink,
-    imageBuilder: markdownImageDescription,
-  );
+  Widget build(BuildContext context) {
+    final style = markdownDocumentStyle(context)
+        .copyWith(tableColumnWidth: const FixedColumnWidth(156));
+    return MarkdownBody(
+      data: content,
+      extensionSet: _wordMarkup,
+      styleSheet: style,
+      inlineSyntaxes: [_WordInlineFormatting()],
+      builders: {'u': _WordUnderline()},
+      onTapLink: preview ? null : openDocumentWebLink,
+      imageBuilder: markdownImageDescription,
+    );
+  }
 }
 
-// The Word exporter represents paragraph breaks inside a Markdown cell as
-// <br>. Translate this one tag into a Markdown line break without loading HTML.
-class _TableLineBreak extends md.InlineSyntax {
-  _TableLineBreak() : super(r'<br>');
+class _WordUnderline extends MarkdownElementBuilder {
+  @override
+  Widget visitElementAfterWithContext(
+    BuildContext context,
+    md.Element element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    final style = (parentStyle ?? const TextStyle()).copyWith(
+      decoration: TextDecoration.underline,
+    );
+    return Text.rich(TextSpan(children: _spans(element, style)));
+  }
+
+  List<InlineSpan> _spans(md.Element element, TextStyle style) => [
+    for (final child in element.children ?? const <md.Node>[])
+      if (child is md.Element)
+        ..._spans(child, switch (child.tag) {
+          'strong' => style.copyWith(fontWeight: FontWeight.bold),
+          'em' => style.copyWith(fontStyle: FontStyle.italic),
+          _ => style,
+        })
+      else
+        TextSpan(text: child.textContent, style: style),
+  ];
+}
+
+// The Word exporter writes these inline tags for features Markdown lacks.
+class _WordInlineFormatting extends md.InlineSyntax {
+  _WordInlineFormatting() : super(r'<br>|<u>(.*?)</u>');
 
   @override
   bool onMatch(md.InlineParser parser, Match match) {
-    parser.addNode(md.Element.empty('br'));
+    final underlined = match[1];
+    parser.addNode(
+      underlined == null
+          ? md.Element.empty('br')
+          : md.Element('u', parser.document.parseInline(underlined)),
+    );
     return true;
   }
 }
