@@ -16,12 +16,7 @@ enum DocumentType {
     isContinuous: true,
     supportsTextSelection: true,
   ),
-  sourceCode(
-    'Code',
-    [],
-    isContinuous: true,
-    supportsTextSelection: true,
-  ),
+  sourceCode('Code', [], isContinuous: true, supportsTextSelection: true),
   other('Other', []);
 
   const DocumentType(

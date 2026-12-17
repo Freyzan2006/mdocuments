@@ -225,6 +225,11 @@ class _FormatIcon extends StatelessWidget {
         const Color(0xFF295CB5),
         const Color(0xFF9DBDFF),
       ),
+      DocumentType.powerpoint => (
+        LucideIcons.presentation,
+        const Color(0xFFB54B24),
+        const Color(0xFFFFB49A),
+      ),
       DocumentType.doc => (
         LucideIcons.fileType,
         const Color(0xFF3E5186),

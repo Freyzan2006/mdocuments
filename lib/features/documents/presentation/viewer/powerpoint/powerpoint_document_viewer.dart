@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:office_viewer/office_viewer.dart';
-import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
-import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
+import '../common/document_selection_area.dart';
 
 /// Native, on-device viewer for legacy PowerPoint and PowerPoint Open XML.
 class PowerPointDocumentViewer extends DocumentViewer {
@@ -39,7 +38,9 @@ class _PowerPointDocumentViewerState extends State<PowerPointDocumentViewer> {
     _office = OfficeDocumentController(
       viewOptions: OfficeViewOptions(
         slidesScrollMode: OfficeScrollMode.continuousVertical,
-        selectionEnabled: widget.file.type.supportsTextSelection,
+        // Text selection is routed through the app's shared
+        // DocumentSelectionArea below, using the engine's text geometry.
+        selectionEnabled: false,
       ),
     );
     _office.setZoom(ZoomLevel.fitWidth);
@@ -88,36 +89,114 @@ class _PowerPointDocumentViewerState extends State<PowerPointDocumentViewer> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return OfficeDocumentView(
-      controller: _office,
-      partDecoration: OfficePartDecoration(
-        pageColor: Theme.of(context).colorScheme.surface,
-        gap: 16,
-        padding: 12,
-      ),
-      loadingBuilder: (_) => widget.buildLoadingBanner(context),
-      errorBuilder: (context, error, retry) => widget.buildErrorBanner(
-        context,
-        isPasswordProtected: error is PasswordRequiredError,
-        onBack: () => Navigator.of(context).pop(),
-      ),
-      onTap: widget.onBackgroundTap,
-      onCopied: (_) => AppToast.show(
-        context: context,
-        icon: AppIcons.copy,
-        title: Text(l10n.copiedToClipboard),
-      ),
-      strings: OfficeViewerStrings(
-        copy: l10n.contextMenuCopy,
-        selectAll: l10n.contextMenuSelectAll,
-        copied: l10n.copiedToClipboard,
+    return DocumentSelectionArea(
+      buildContextMenu: widget.buildContextMenu,
+      child: OfficeDocumentView(
+        controller: _office,
+        partDecoration: OfficePartDecoration(
+          pageColor: Theme.of(context).colorScheme.surface,
+          gap: 16,
+          padding: 12,
+        ),
+        partOverlayBuilder: widget.file.type.supportsTextSelection
+            ? (context, part, scale) => _PowerPointSelectableTextLayer(
+                controller: _office,
+                part: part,
+                scale: scale,
+              )
+            : null,
+        loadingBuilder: (_) => widget.buildLoadingBanner(context),
+        errorBuilder: (context, error, retry) => widget.buildErrorBanner(
+          context,
+          isPasswordProtected: error is PasswordRequiredError,
+          onBack: () => Navigator.of(context).pop(),
+        ),
+        onTap: widget.onBackgroundTap,
       ),
     );
   }
 }
 
-class _PowerPointController extends DocumentViewerController {
+class _PowerPointSelectableTextLayer extends StatefulWidget {
+  const _PowerPointSelectableTextLayer({
+    required this.controller,
+    required this.part,
+    required this.scale,
+  });
+
+  final OfficeDocumentController controller;
+  final PartInfo part;
+  final double scale;
+
+  @override
+  State<_PowerPointSelectableTextLayer> createState() =>
+      _PowerPointSelectableTextLayerState();
+}
+
+class _PowerPointSelectableTextLayerState
+    extends State<_PowerPointSelectableTextLayer> {
+  late Future<PartText?> _text = _loadText();
+
+  Future<PartText?> _loadText() =>
+      widget.controller.loadPartText(widget.part.index);
+
+  @override
+  void didUpdateWidget(covariant _PowerPointSelectableTextLayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller ||
+        oldWidget.part.index != widget.part.index ||
+        oldWidget.part.revision != widget.part.revision) {
+      _text = _loadText();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<PartText?>(
+    future: _text,
+    builder: (context, snapshot) {
+      final text = snapshot.data;
+      if (text == null || text.fragments.isEmpty) {
+        return const SizedBox.expand();
+      }
+
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final fragment in text.fragments)
+            if (fragment.start < fragment.end &&
+                fragment.start >= 0 &&
+                fragment.end <= text.text.length)
+              Positioned.fromRect(
+                rect: Rect.fromLTRB(
+                  fragment.bounds.left * widget.scale,
+                  fragment.bounds.top * widget.scale,
+                  fragment.bounds.right * widget.scale,
+                  fragment.bounds.bottom * widget.scale,
+                ),
+                child: Text(
+                  text.text.substring(fragment.start, fragment.end),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.clip,
+                  textDirection: fragment.direction,
+                  style: TextStyle(
+                    color: const Color(0x01000000),
+                    fontSize: (fragment.bounds.height * widget.scale).clamp(
+                      1,
+                      200,
+                    ),
+                    height: 1,
+                  ),
+                ),
+              ),
+        ],
+      );
+    },
+  );
+}
+
+class _PowerPointController extends DocumentViewerController
+    implements DocumentPageNavigation, DocumentZoomControls {
   _PowerPointController(this.office) {
     office.currentPartListenable.addListener(notifyListeners);
     office.partsListenable.addListener(notifyListeners);
@@ -132,9 +211,9 @@ class _PowerPointController extends DocumentViewerController {
   void refresh() => notifyListeners();
 
   @override
-  bool get supportsPagination => true;
+  DocumentPageNavigation get pageNavigation => this;
   @override
-  bool get supportsZoom => true;
+  DocumentZoomControls get zoomControls => this;
   @override
   int? get currentPage => office.parts.isEmpty ? null : office.currentPart + 1;
   @override
@@ -184,13 +263,6 @@ class _PowerPointController extends DocumentViewerController {
   @override
   Future<void> setZoom(double zoom) async =>
       office.setZoom(ZoomLevel.percent(zoom));
-  @override
-  Future<void> zoomIn() async => office.zoomIn();
-  @override
-  Future<void> zoomOut() async => office.zoomOut();
-  @override
-  void invalidate() => notifyListeners();
-
   @override
   void dispose() {
     office.currentPartListenable.removeListener(notifyListeners);

@@ -19,6 +19,7 @@ abstract final class DocumentImportValidator {
       DocumentType.doc => validateDocDocument,
       DocumentType.pdf ||
       DocumentType.docx ||
+      DocumentType.powerpoint ||
       DocumentType.djvu ||
       DocumentType.markdown ||
       DocumentType.other => null,
