@@ -37,9 +37,9 @@ class _PowerPointDocumentViewerState extends State<PowerPointDocumentViewer> {
   void initState() {
     super.initState();
     _office = OfficeDocumentController(
-      viewOptions: const OfficeViewOptions(
+      viewOptions: OfficeViewOptions(
         slidesScrollMode: OfficeScrollMode.continuousVertical,
-        selectionEnabled: true,
+        selectionEnabled: widget.file.type.supportsTextSelection,
       ),
     );
     _office.setZoom(ZoomLevel.fitWidth);

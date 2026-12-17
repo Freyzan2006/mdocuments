@@ -4,17 +4,32 @@ import 'source_code_language.dart';
 
 /// The formats that can be imported and opened in the document reader.
 enum DocumentType {
-  pdf('PDF', ['pdf']),
-  docx('DOCX', ['docx']),
-  powerpoint('PowerPoint', ['ppt', 'pptx']),
-  doc('DOC', ['doc'], isContinuous: true),
-  djvu('DjVu', ['djvu']),
-  plainText('TXT', ['txt'], isContinuous: true),
-  markdown('Markdown', ['md', 'markdown'], isContinuous: true),
-  sourceCode('Code', [], isContinuous: true),
+  pdf('PDF', ['pdf'], supportsTextSelection: true),
+  docx('DOCX', ['docx'], supportsTextSelection: true),
+  powerpoint('PowerPoint', ['ppt', 'pptx'], supportsTextSelection: true),
+  doc('DOC', ['doc'], isContinuous: true, supportsTextSelection: true),
+  djvu('DjVu', ['djvu'], supportsTextSelection: true),
+  plainText('TXT', ['txt'], isContinuous: true, supportsTextSelection: true),
+  markdown(
+    'Markdown',
+    ['md', 'markdown'],
+    isContinuous: true,
+    supportsTextSelection: true,
+  ),
+  sourceCode(
+    'Code',
+    [],
+    isContinuous: true,
+    supportsTextSelection: true,
+  ),
   other('Other', []);
 
-  const DocumentType(this.label, this._extensions, {this.isContinuous = false});
+  const DocumentType(
+    this.label,
+    this._extensions, {
+    this.isContinuous = false,
+    this.supportsTextSelection = false,
+  });
 
   final String label;
   final List<String> _extensions;
@@ -27,6 +42,9 @@ enum DocumentType {
   static final supported = List<DocumentType>.unmodifiable(
     values.where((type) => type.isSupported),
   );
+
+  /// Whether users can select text from documents of this type.
+  final bool supportsTextSelection;
 
   static final _byExtension = {
     for (final type in supported)
