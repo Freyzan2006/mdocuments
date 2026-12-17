@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reader_documents/features/documents/data/doc/doc_text.dart';
@@ -44,6 +45,38 @@ void main() {
       DocumentImportValidator.validate(DocumentType.doc, file),
       throwsA(isA<UnreadableDocDocument>()),
     );
+  });
+
+  testWidgets('a Word link labelled with its URL renders once and opens', (
+    tester,
+  ) async {
+    const url = 'https://example.org/word/reference/';
+    const content = '[**$url**]($url)';
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final opened = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'launch');
+      opened.add(call.arguments['url'] as String);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await pumpTestApp(tester, const WordDocumentBody(content: content));
+    final link = find.text(url, findRichText: true);
+    expect(link, findsOneWidget);
+    await tester.tapAt(tester.getTopLeft(link) + const Offset(8, 8));
+    await tester.pump();
+    expect(opened, [url]);
+
+    await pumpTestApp(
+      tester,
+      const WordDocumentBody(content: content, preview: true),
+    );
+    expect(link, findsOneWidget);
+    await tester.tapAt(tester.getTopLeft(link) + const Offset(8, 8));
+    await tester.pump();
+    expect(opened, [url]);
   });
 
   testWidgets('Word body lays out headings, lists and multiline table cells', (

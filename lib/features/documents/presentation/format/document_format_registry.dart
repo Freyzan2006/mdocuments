@@ -134,7 +134,7 @@ abstract final class DocumentFormatRegistry {
       readDocMarkdown(path, maxBytes: maxBytes);
 
   static Widget _docPreview(DocumentFile file, String content) =>
-      WordDocumentBody(content: content);
+      WordDocumentBody(content: content, preview: true);
 
   static Widget _docViewer(
     BuildContext context,
