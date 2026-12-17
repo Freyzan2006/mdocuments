@@ -143,6 +143,51 @@ Main paragraph.
     expect(underlined, isTrue);
   });
 
+  testWidgets('description table adapts its rows to screen width', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const intro =
+        'This introductory text spans the complete table and describes the rows that follow below.';
+    const details =
+        'The long description takes the available width so the reader can follow it without horizontal scrolling.';
+    await pumpTestApp(
+      tester,
+      const WordDocumentBody(
+        content:
+            '''
+| $intro | |
+| --- | --- |
+| First topic | $details |
+| Another topic | A second extended description pairs with the next label and also uses the available width. |
+''',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final start = find.text(intro, findRichText: true);
+    final label = find.text('First topic', findRichText: true);
+    final description = find.text(details, findRichText: true);
+    expect(find.byType(Table), findsNothing);
+    expect(tester.getSize(start).width, greaterThan(250));
+    expect(tester.getTopLeft(description).dx, tester.getTopLeft(label).dx);
+    expect(
+      tester.getTopLeft(description).dy,
+      greaterThan(tester.getBottomLeft(label).dy),
+    );
+
+    tester.view.physicalSize = const Size(720, 700);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(description).dx,
+      greaterThan(tester.getTopRight(label).dx),
+    );
+  });
+
   for (final preview in [true, false]) {
     testWidgets(
       'DOC ${preview ? 'preview' : 'reader'} displays extracted text',
