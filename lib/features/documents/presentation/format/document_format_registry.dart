@@ -14,6 +14,7 @@ import '../viewer/common/text_document_viewer.dart';
 import '../list/thumbnail/pdf_document_thumbnail_engine.dart';
 import '../viewer/converted/converted_pdf_document_viewer.dart';
 import '../viewer/djvu/djvu_document_viewer.dart';
+import '../viewer/doc/word_document_body.dart';
 import '../viewer/markdown/markdown_document_body.dart';
 import '../viewer/pdf/pdf_document_viewer.dart';
 import '../viewer/source_code/source_code_view.dart';
@@ -35,7 +36,7 @@ abstract final class DocumentFormatRegistry {
     DocumentType.doc => const DocumentFormat(
       buildViewer: _docViewer,
       preview: TextDocumentThumbnailEngine(
-        buildContent: _plainTextPreview,
+        buildContent: _docPreview,
         readExcerpt: _docExcerpt,
       ),
     ),
@@ -130,15 +131,18 @@ abstract final class DocumentFormatRegistry {
   ) => _textViewer(options, buildContent: _plainTextBody);
 
   static Future<String> _docExcerpt(String path, int maxBytes) =>
-      readDocText(path, maxBytes: maxBytes);
+      readDocMarkdown(path, maxBytes: maxBytes);
+
+  static Widget _docPreview(DocumentFile file, String content) =>
+      WordDocumentBody(content: content, preview: true);
 
   static Widget _docViewer(
     BuildContext context,
     DocumentViewerOptions options,
   ) => _textViewer(
     options,
-    buildContent: _plainTextBody,
-    readContent: readDocText,
+    buildContent: (_, content) => WordDocumentBody(content: content),
+    readContent: readDocMarkdown,
   );
 
   static Widget _markdownPreview(DocumentFile file, String content) =>
