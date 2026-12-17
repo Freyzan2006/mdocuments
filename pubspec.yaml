@@ -65,6 +65,7 @@ dependencies:
   native_toolchain_rust: ^1.1.1
   hooks: ^2.2.0
   ffi: ^2.2.0
+  office_viewer: ^0.1.0
 
 dev_dependencies:
   flutter_test:
