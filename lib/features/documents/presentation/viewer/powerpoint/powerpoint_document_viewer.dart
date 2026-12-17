@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:office_viewer/office_viewer.dart';
+import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_outline_node.dart';
+import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../contract/document_viewer.dart';
 import '../contract/document_viewer_controller.dart';
@@ -37,6 +39,7 @@ class _PowerPointDocumentViewerState extends State<PowerPointDocumentViewer> {
     _office = OfficeDocumentController(
       viewOptions: const OfficeViewOptions(
         slidesScrollMode: OfficeScrollMode.continuousVertical,
+        selectionEnabled: true,
       ),
     );
     _office.setZoom(ZoomLevel.fitWidth);
@@ -84,21 +87,34 @@ class _PowerPointDocumentViewerState extends State<PowerPointDocumentViewer> {
   }
 
   @override
-  Widget build(BuildContext context) => OfficeDocumentView(
-    controller: _office,
-    partDecoration: OfficePartDecoration(
-      pageColor: Theme.of(context).colorScheme.surface,
-      gap: 16,
-      padding: 12,
-    ),
-    loadingBuilder: (_) => widget.buildLoadingBanner(context),
-    errorBuilder: (context, error, retry) => widget.buildErrorBanner(
-      context,
-      isPasswordProtected: error is PasswordRequiredError,
-      onBack: () => Navigator.of(context).pop(),
-    ),
-    onTap: widget.onBackgroundTap,
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return OfficeDocumentView(
+      controller: _office,
+      partDecoration: OfficePartDecoration(
+        pageColor: Theme.of(context).colorScheme.surface,
+        gap: 16,
+        padding: 12,
+      ),
+      loadingBuilder: (_) => widget.buildLoadingBanner(context),
+      errorBuilder: (context, error, retry) => widget.buildErrorBanner(
+        context,
+        isPasswordProtected: error is PasswordRequiredError,
+        onBack: () => Navigator.of(context).pop(),
+      ),
+      onTap: widget.onBackgroundTap,
+      onCopied: (_) => AppToast.show(
+        context: context,
+        icon: AppIcons.copy,
+        title: Text(l10n.copiedToClipboard),
+      ),
+      strings: OfficeViewerStrings(
+        copy: l10n.contextMenuCopy,
+        selectAll: l10n.contextMenuSelectAll,
+        copied: l10n.copiedToClipboard,
+      ),
+    );
+  }
 }
 
 class _PowerPointController extends DocumentViewerController {
