@@ -25,6 +25,7 @@ abstract final class AppIcons {
   static const ellipsis = LucideIcons.ellipsis;
   static const ellipsisVertical = LucideIcons.ellipsisVertical;
   static const file = LucideIcons.file;
+  static const externalLink = LucideIcons.squareArrowOutUpRight;
   static const files = LucideIcons.files;
   static const fileText = LucideIcons.fileText;
   static const fileWarning = LucideIcons.fileWarning;

@@ -282,7 +282,7 @@ class _AppSplashState extends State<AppSplash> {
                   ScaleTransition(
                     scale: _logoScale(context),
                     child: Image.asset(
-                      'assets/icon/launch_logo.png',
+                      AppBrandMark.logoAsset,
                       width: _logoWidth,
                       filterQuality: FilterQuality.medium,
                     ),

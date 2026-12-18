@@ -8,18 +8,6 @@ class AboutDeveloperScreen extends StatelessWidget {
   const AboutDeveloperScreen({super.key});
 
   static const String nickname = 'morilogos';
-  static const String youtubeUrl = 'https://youtube.com/@morilogos';
-  static const String telegramUrl = 'https://t.me/morilogos';
-  static const String instagramUrl = 'https://www.instagram.com/morilogos/';
-  static const String githubUrl = 'https://github.com/morilogos/mdocuments';
-  static const String privacyPolicyUrl =
-      'https://morilogos.github.io/mdocuments/privacy-policy.html';
-
-  Future<void> _open(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,37 +58,8 @@ class AboutDeveloperScreen extends StatelessWidget {
               ),
               AppListGroup(
                 children: [
-                  AppListRow(
-                    title: l10n.developerYouTube,
-                    leading: AppIcons.monitorPlay,
-                    chevron: true,
-                    onTap: () => _open(youtubeUrl),
-                  ),
-                  AppListRow(
-                    title: l10n.developerTelegram,
-                    leading: AppIcons.send,
-                    chevron: true,
-                    onTap: () => _open(telegramUrl),
-                  ),
-                  AppListRow(
-                    title: l10n.developerInstagram,
-                    leading: AppIcons.camera,
-                    chevron: true,
-                    onTap: () => _open(instagramUrl),
-                  ),
-                  AppListRow(
-                    title: l10n.developerGitHub,
-                    leading: AppIcons.code,
-                    value: 'repo',
-                    chevron: true,
-                    onTap: () => _open(githubUrl),
-                  ),
-                  AppListRow(
-                    title: l10n.developerPrivacyPolicy,
-                    leading: AppIcons.shieldCheck,
-                    chevron: true,
-                    onTap: () => _open(privacyPolicyUrl),
-                  ),
+                  for (final link in DeveloperLink.all(l10n))
+                    _DeveloperLinkRow(link: link),
                 ],
               ),
             ],
@@ -109,4 +68,66 @@ class AboutDeveloperScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class DeveloperLink {
+  const DeveloperLink({
+    required this.title,
+    required this.icon,
+    required this.url,
+    this.value,
+  });
+
+  static List<DeveloperLink> all(AppLocalizations l10n) => [
+    DeveloperLink(
+      title: l10n.developerYouTube,
+      icon: AppIcons.monitorPlay,
+      url: Uri.parse('https://youtube.com/@morilogos'),
+    ),
+    DeveloperLink(
+      title: l10n.developerTelegram,
+      icon: AppIcons.send,
+      url: Uri.parse('https://t.me/morilogos'),
+    ),
+    DeveloperLink(
+      title: l10n.developerInstagram,
+      icon: AppIcons.camera,
+      url: Uri.parse('https://www.instagram.com/morilogos/'),
+    ),
+    DeveloperLink(
+      title: l10n.developerGitHub,
+      icon: AppIcons.code,
+      url: Uri.parse('https://github.com/morilogos/mdocuments'),
+      value: 'repo',
+    ),
+    DeveloperLink(
+      title: l10n.developerPrivacyPolicy,
+      icon: AppIcons.shieldCheck,
+      url: Uri.parse(
+        'https://morilogos.github.io/mdocuments/privacy-policy.html',
+      ),
+    ),
+  ];
+
+  final String title;
+  final IconData icon;
+  final Uri url;
+  final String? value;
+
+  Future<void> open() => launchUrl(url, mode: LaunchMode.externalApplication);
+}
+
+class _DeveloperLinkRow extends StatelessWidget {
+  const _DeveloperLinkRow({required this.link});
+
+  final DeveloperLink link;
+
+  @override
+  Widget build(BuildContext context) => AppListRow(
+    title: link.title,
+    leading: link.icon,
+    value: link.value,
+    trailing: const Icon(AppIcons.externalLink, size: 18),
+    onTap: link.open,
+  );
 }

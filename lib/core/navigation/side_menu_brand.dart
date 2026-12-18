@@ -9,10 +9,6 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 class SideMenuBrand extends ConsumerWidget {
   const SideMenuBrand({super.key});
 
-  static const _markSize = 40.0;
-  static const _logoWidth = 30.0;
-  static const _markColor = Color(0xFF000000);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -28,20 +24,7 @@ class SideMenuBrand extends ConsumerWidget {
       child: Row(
         spacing: AppSpacing.md,
         children: [
-          Container(
-            width: _markSize,
-            height: _markSize,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: _markColor,
-              borderRadius: AppRadii.sm,
-            ),
-            child: Image.asset(
-              'assets/icon/launch_logo.png',
-              width: _logoWidth,
-              filterQuality: FilterQuality.medium,
-            ),
-          ),
+          const AppBrandMark(),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

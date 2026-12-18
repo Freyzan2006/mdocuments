@@ -81,22 +81,12 @@ class _AboutHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.tokens.palette;
     final l10n = AppLocalizations.of(context)!;
 
     return Column(
       spacing: AppSpacing.sm,
       children: [
-        SizedBox.square(
-          dimension: 64,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: palette.ink,
-              borderRadius: AppRadii.lg,
-            ),
-            child: Icon(AppIcons.bookOpen, size: 30, color: palette.onInk),
-          ),
-        ),
+        const AppBrandMark(size: 64, borderRadius: AppRadii.lg),
         const AppGap.xs(),
         AppText(
           AppBrand.name,
