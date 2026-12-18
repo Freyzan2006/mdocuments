@@ -10,7 +10,7 @@
   <a href="#features">Features</a> ·
   <a href="#development">Development</a> ·
   <a href="DEPLOY.md">Android releases</a> ·
-  <a href="https://freyzan2006.github.io/mdocuments/privacy-policy.html">Privacy</a>
+  <a href="https://morilogos.github.io/mdocuments/privacy-policy.html">Privacy</a>
 </p>
 
 <p align="center">

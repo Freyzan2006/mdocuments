@@ -45,7 +45,7 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
   canvas matching brand colors): `metadata/feature_graphic.png`
   (1024×500, RGB PNG, no alpha).
 - GitHub Pages enabled (`main` / `/docs`) and verified live:
-  `https://freyzan2006.github.io/mdocuments/privacy-policy.html`
+  `https://morilogos.github.io/mdocuments/privacy-policy.html`
   — that's the URL for Play Console's privacy policy field.
 - Upload keystore generated: `~/keystores/reader-documents/upload-keystore.jks`
   (alias `upload`, RSA 2048, valid until 2054-02-13, SHA-256 fingerprint
