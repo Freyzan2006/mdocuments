@@ -85,7 +85,12 @@ hand, and GitHub Actions uploaded build 8 as an internal testing draft.
 `.github/workflows/release.yml` (`Release (Android)`) builds and uploads
 after successful push CI on `main` when Android build inputs changed.
 It releases the checked commit to the `alpha` closed testing track.
-Promote a tested bundle to production manually in Play Console.
+To publish to production, run `Release (Android)` manually from `main`
+with `track=production`. After the AAB is built, the `publish` job waits
+for approval from the required reviewer in the GitHub `production`
+environment. The service account also needs production release permission
+for MDocuments in Play Console. Testing tracks use the `play-testing`
+environment without an approval gate.
 
 Documentation and store metadata changes use a lightweight `check`.
 Other changes run static checks, Flutter tests, and Rust tests in
@@ -109,4 +114,5 @@ Play uploads use the version name from `pubspec.yaml` and set
 build 8, so this continues from the highest code already in Play. Every
 new workflow run has a new number. A rerun keeps its original number,
 so start a new run if Google Play already accepted that build number.
-Build-only runs use the version in `pubspec.yaml`.
+Build-only runs use the version in `pubspec.yaml`. Release builds display
+only the version name in the app; debug builds also show the build number.
