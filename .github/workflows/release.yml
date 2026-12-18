@@ -80,10 +80,13 @@ jobs:
             passed=false
             while read -r run; do
               [[ -n "$run" ]] || continue
-              passed=$(gh api --paginate --slurp \
+              matching_jobs=$(gh api --paginate \
                 "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?filter=all&per_page=100" \
-                --jq 'any(.[] | .jobs[]; .name == "flutter_tests" and .conclusion == "success")')
-              [[ "$passed" != 'true' ]] || break
+                --jq '.jobs[] | select(.name == "flutter_tests" and .conclusion == "success") | .id')
+              if [[ -n "$matching_jobs" ]]; then
+                passed=true
+                break
+              fi
             done <<< "$runs"
             if [[ "$passed" != 'true' ]]; then
               echo "::error::Full CI must pass on main for $SOURCE_SHA before uploading. Run CI manually if only the lightweight check ran."

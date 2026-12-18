@@ -4,13 +4,13 @@
 
 <h1 align="center">MDocuments</h1>
 
-<p align="center">Read and organize <strong>PDF, DjVu, DOCX, and Markdown</strong> files on your device.</p>
+<p align="center">Read, annotate, and organize documents on your device.</p>
 
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#development">Development</a> ·
   <a href="DEPLOY.md">Android releases</a> ·
-  <a href="https://freyzan2006.github.io/mdocuments/privacy-policy.html">Privacy</a>
+  <a href="https://morilogos.github.io/mdocuments/privacy-policy.html">Privacy</a>
 </p>
 
 <p align="center">

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/config/app_brand.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
@@ -8,7 +9,9 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static String version() => '${AppBrand.version} (${AppBrand.buildNumber})';
+  static String version() => kReleaseMode
+      ? AppBrand.version
+      : '${AppBrand.version} (${AppBrand.buildNumber})';
 
   @override
   Widget build(BuildContext context) {
