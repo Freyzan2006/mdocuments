@@ -536,10 +536,11 @@ packages:
   office_viewer:
     dependency: "direct main"
     description:
-      name: office_viewer
-      sha256: a2fa84b1b296fd3ddc9cf4442df3858d4bc79b3aa37fef708a8bd923924b5e99
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: e3444625094d2d23c99422bd9a386c51cd9aa110
+      resolved-ref: e3444625094d2d23c99422bd9a386c51cd9aa110
+      url: "https://github.com/Freyzan2006/office_viewer.git"
+    source: git
     version: "0.1.0"
   package_config:
     dependency: transitive

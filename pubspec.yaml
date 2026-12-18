@@ -65,7 +65,11 @@ dependencies:
   native_toolchain_rust: ^1.1.1
   hooks: ^2.2.0
   ffi: ^2.2.0
-  office_viewer: ^0.1.0
+  # PPTX table fix: https://github.com/Freyzan2006/office_viewer/blob/main/FORK.md
+  office_viewer:
+    git:
+      url: https://github.com/Freyzan2006/office_viewer.git
+      ref: e3444625094d2d23c99422bd9a386c51cd9aa110
 
 dev_dependencies:
   flutter_test:
