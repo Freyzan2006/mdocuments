@@ -38,6 +38,15 @@
   "aboutPerformanceTitle": "Built for speed",
   "aboutPerformanceBody": "Speed matters to us: we aim to make the app faster and smoother, from opening a document to turning pages.",
   "aboutVersion": "Version",
+  "aboutDeveloperTitle": "About the developer",
+  "aboutDeveloperBody": "Links and contacts",
+  "additionalInfoSectionTitle": "Additional information",
+  "developerNickname": "morilogos",
+  "developerYouTube": "YouTube",
+  "developerTelegram": "Telegram channel",
+  "developerInstagram": "Instagram",
+  "developerGitHub": "GitHub",
+  "developerPrivacyPolicy": "Privacy policy",
   "effectsSectionTitle": "Visual effects",
   "effectsSectionHint": "Interface animations and effects. Performance makes the app faster and smoother on older devices.",
   "effectsQuality": "Quality",
@@ -104,6 +113,11 @@
   },
   "cacheAlreadyEmptyToast": "Cache is already empty",
   "cacheClearedPlainToast": "Cache cleared",
+  "clearDocumentHistoryTitle": "Clear document history",
+  "clearDocumentHistoryHint": "Forget recently opened documents",
+  "clearDocumentHistoryAction": "Clear history",
+  "documentHistoryClearedToast": "Document history cleared",
+  "documentHistoryAlreadyEmptyToast": "Document history is already empty",
   "@languagesCount": {
     "placeholders": {
       "count": {

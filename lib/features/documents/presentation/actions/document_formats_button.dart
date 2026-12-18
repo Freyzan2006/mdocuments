@@ -4,31 +4,23 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 
 import '../../data/models/document_file.dart';
 
-class DocumentFormatsButton extends StatelessWidget {
-  const DocumentFormatsButton({super.key});
+class DocumentFormatsSheet {
+  const DocumentFormatsSheet._();
 
-  @override
-  Widget build(BuildContext context) {
+  static Future<void> show(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final title = l10n.supportedDocumentFormats;
-    return AppTooltip(
-      message: title,
-      child: AppIconButton(
-        icon: AppIcons.files,
-        semanticsLabel: title,
-        onPressed: () => AppSheet.showContent<void>(
-          context: context,
-          dismissLabel: l10n.cancel,
-          builder: (context, scrollController) => SingleChildScrollView(
-            controller: scrollController,
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: _DocumentFormats(title: title),
-              ),
-            ),
+    return AppSheet.showContent<void>(
+      context: context,
+      dismissLabel: l10n.cancel,
+      builder: (context, scrollController) => SingleChildScrollView(
+        controller: scrollController,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: _DocumentFormats(title: title),
           ),
         ),
       ),

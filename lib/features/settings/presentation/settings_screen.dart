@@ -9,8 +9,10 @@ import 'package:reader_documents/l10n/app_localizations.dart';
 import '../application/cache_commands.dart';
 import '../application/storage_commands.dart';
 import '../application/hint_commands.dart';
+import '../application/history_commands.dart';
 import '../application/settings_providers.dart';
 import '../data/app_settings.dart';
+import 'about_developer_screen.dart';
 import 'about_screen.dart';
 import 'appearance_screen.dart';
 import 'language_picker.dart';
@@ -192,9 +194,31 @@ class _SettingsGroups extends ConsumerWidget {
                 onPressed: () => HintCommands.resetAll(context, ref),
               ),
             ),
+            AppListRow(
+              title: l10n.clearDocumentHistoryTitle,
+              subtitle: [
+                l10n.clearDocumentHistoryHint,
+                ?ref
+                    .watch(recentlyOpenedProvider)
+                    .whenData(
+                      (opened) => opened.isEmpty
+                          ? null
+                          : l10n.menuDocumentsCount(opened.length),
+                    )
+                    .value,
+              ].where((part) => part.isNotEmpty).join(' · '),
+              leading: AppIcons.history,
+              onTap: () => HistoryCommands.clearDocumentHistory(context, ref),
+              trailing: AppRowAction(
+                label: l10n.clearDocumentHistoryAction,
+                onPressed: () =>
+                    HistoryCommands.clearDocumentHistory(context, ref),
+              ),
+            ),
           ],
         ),
         AppListGroup(
+          label: l10n.additionalInfoSectionTitle,
           children: [
             AppListRow(
               title: l10n.aboutSectionTitle,
@@ -204,6 +228,17 @@ class _SettingsGroups extends ConsumerWidget {
               onTap: () => Navigator.of(
                 context,
               ).push(AppPageRoute<void>(builder: (_) => const AboutScreen())),
+            ),
+            AppListRow(
+              title: l10n.aboutDeveloperTitle,
+              leading: AppIcons.user,
+              value: AboutDeveloperScreen.nickname,
+              chevron: true,
+              onTap: () => Navigator.of(context).push(
+                AppPageRoute<void>(
+                  builder: (_) => const AboutDeveloperScreen(),
+                ),
+              ),
             ),
           ],
         ),
