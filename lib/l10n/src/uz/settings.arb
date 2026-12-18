@@ -33,6 +33,15 @@
   "aboutPerformanceTitle": "Tez ishlash",
   "aboutPerformanceBody": "Biz uchun tezlik muhim: hujjatni ochishdan sahifani aylantirishgacha ilovani tezroq va silliqroq qilishga intilamiz.",
   "aboutVersion": "Versiya",
+  "aboutDeveloperTitle": "Dasturchi haqida",
+  "aboutDeveloperBody": "Havolalar va kontaktlar",
+  "additionalInfoSectionTitle": "Qo'shimcha ma'lumotlar",
+  "developerNickname": "morilogos",
+  "developerYouTube": "YouTube",
+  "developerTelegram": "Telegram kanal",
+  "developerInstagram": "Instagram",
+  "developerGitHub": "GitHub",
+  "developerPrivacyPolicy": "Maxfiylik siyosati",
   "effectsSectionTitle": "Vizual effektlar",
   "effectsSectionHint": "Interfeys animatsiyalari va effektlari. «Unumdorlik» eski qurilmalarda ilovani tezroq va silliqroq qiladi.",
   "effectsQuality": "Sifat",
@@ -91,5 +100,10 @@
     }
   },
   "cacheAlreadyEmptyToast": "Kesh allaqachon bo'sh",
-  "cacheClearedPlainToast": "Kesh tozalandi"
+  "cacheClearedPlainToast": "Kesh tozalandi",
+  "clearDocumentHistoryTitle": "Hujjatlar tarixini tozalash",
+  "clearDocumentHistoryHint": "Oxirgi ochilgan hujjatlarni unutish",
+  "clearDocumentHistoryAction": "Tarixni tozalash",
+  "documentHistoryClearedToast": "Hujjatlar tarixi tozalandi",
+  "documentHistoryAlreadyEmptyToast": "Hujjatlar tarixi allaqachon bo'sh"
 }

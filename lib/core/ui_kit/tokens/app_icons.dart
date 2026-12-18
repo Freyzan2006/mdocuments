@@ -17,6 +17,7 @@ abstract final class AppIcons {
   static const chevronDown = LucideIcons.chevronDown;
   static const chevronRight = LucideIcons.chevronRight;
   static const chevronUp = LucideIcons.chevronUp;
+  static const code = LucideIcons.code;
   static const command = LucideIcons.command;
   static const copy = LucideIcons.copy;
   static const cornerDownLeft = LucideIcons.cornerDownLeft;
@@ -45,6 +46,7 @@ abstract final class AppIcons {
   static const minus = LucideIcons.minus;
   static const mousePointerClick = LucideIcons.mousePointerClick;
   static const monitor = LucideIcons.monitor;
+  static const monitorPlay = LucideIcons.monitorPlay;
   static const moon = LucideIcons.moon;
   static const palette = LucideIcons.palette;
   static const penOff = LucideIcons.penOff;
@@ -53,6 +55,7 @@ abstract final class AppIcons {
   static const pencil = LucideIcons.pencil;
   static const rotateCw = LucideIcons.rotateCw;
   static const search = LucideIcons.search;
+  static const send = LucideIcons.send;
   static const settings = LucideIcons.settings;
   static const share2 = LucideIcons.share2;
   static const shieldCheck = LucideIcons.shieldCheck;

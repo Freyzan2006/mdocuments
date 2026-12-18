@@ -15,6 +15,11 @@ class RecentlyOpenedNotifier extends AsyncNotifier<Map<String, DateTime>> {
       documentPath: DateTime.now(),
     });
   }
+
+  Future<void> clearAll() async {
+    await ref.read(recentlyOpenedRepositoryProvider).clearAll();
+    state = const AsyncData({});
+  }
 }
 
 final recentlyOpenedProvider =
