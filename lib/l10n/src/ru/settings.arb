@@ -33,6 +33,15 @@
   "aboutPerformanceTitle": "Быстрая работа",
   "aboutPerformanceBody": "Скорость важна для нас: мы стремимся делать приложение быстрее и плавнее — от открытия документа до перелистывания страниц.",
   "aboutVersion": "Версия",
+  "aboutDeveloperTitle": "О разработчике",
+  "aboutDeveloperBody": "Ссылки и контакты",
+  "additionalInfoSectionTitle": "Дополнительная информация",
+  "developerNickname": "morilogos",
+  "developerYouTube": "YouTube",
+  "developerTelegram": "Telegram-канал",
+  "developerInstagram": "Instagram",
+  "developerGitHub": "GitHub",
+  "developerPrivacyPolicy": "Политика конфиденциальности",
   "effectsSectionTitle": "Визуальные эффекты",
   "effectsSectionHint": "Анимации и эффекты интерфейса. «Производительность» делает приложение быстрее и плавнее на старых устройствах.",
   "effectsQuality": "Качество",
@@ -91,5 +100,10 @@
     }
   },
   "cacheAlreadyEmptyToast": "Кэш уже пуст",
-  "cacheClearedPlainToast": "Кэш очищен"
+  "cacheClearedPlainToast": "Кэш очищен",
+  "clearDocumentHistoryTitle": "Очистить историю документов",
+  "clearDocumentHistoryHint": "Забыть недавно открытые документы",
+  "clearDocumentHistoryAction": "Очистить историю",
+  "documentHistoryClearedToast": "История документов очищена",
+  "documentHistoryAlreadyEmptyToast": "История документов уже пуста"
 }

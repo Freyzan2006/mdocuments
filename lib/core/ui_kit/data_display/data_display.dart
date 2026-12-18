@@ -1,5 +1,6 @@
 export 'avatar.dart';
 export 'badge.dart';
+export 'brand_mark.dart';
 export 'card.dart';
 export 'copy_text.dart';
 export 'dismissible.dart';

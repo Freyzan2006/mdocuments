@@ -104,6 +104,7 @@ flutter:
     - assets/pdf.png
     - assets/docx.png
     - assets/icon/launch_logo.png
+    - assets/icon/developer_logo.jpg
     - assets/licenses/undoc.txt
     # Free stand-ins for Word fonts, used when converting DOCX to PDF.
     - assets/docx_fonts/
