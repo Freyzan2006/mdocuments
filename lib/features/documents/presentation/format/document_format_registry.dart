@@ -12,11 +12,13 @@ import '../list/thumbnail/djvu_document_thumbnail_engine.dart';
 import '../list/thumbnail/text_document_thumbnail_engine.dart';
 import '../viewer/common/text_document_viewer.dart';
 import '../list/thumbnail/pdf_document_thumbnail_engine.dart';
+import '../list/thumbnail/powerpoint_document_thumbnail_engine.dart';
 import '../viewer/converted/converted_pdf_document_viewer.dart';
 import '../viewer/djvu/djvu_document_viewer.dart';
 import '../viewer/doc/word_document_body.dart';
 import '../viewer/markdown/markdown_document_body.dart';
 import '../viewer/pdf/pdf_document_viewer.dart';
+import '../viewer/powerpoint/powerpoint_document_viewer.dart';
 import '../viewer/source_code/source_code_view.dart';
 import 'document_format.dart';
 
@@ -32,6 +34,10 @@ abstract final class DocumentFormatRegistry {
         projection: _docxProjection,
         pdf: PdfDocumentThumbnailEngine(),
       ),
+    ),
+    DocumentType.powerpoint => const DocumentFormat(
+      buildViewer: _powerpointViewer,
+      preview: PowerPointDocumentThumbnailEngine(),
     ),
     DocumentType.doc => const DocumentFormat(
       buildViewer: _docViewer,
@@ -104,6 +110,23 @@ abstract final class DocumentFormatRegistry {
     BuildContext context,
     DocumentViewerOptions options,
   ) => DjvuDocumentViewer(
+    file: options.file,
+    initialPageNumber: options.initialPageNumber,
+    highlights: options.highlights,
+    onPageChanged: options.onPageChanged,
+    onReady: options.onReady,
+    onBackgroundTap: options.onBackgroundTap,
+    passwordProvider: options.passwordProvider,
+    buildContextMenu: options.buildContextMenu,
+    buildMagnifier: options.buildMagnifier,
+    buildErrorBanner: options.buildErrorBanner,
+    buildLoadingBanner: options.buildLoadingBanner,
+  );
+
+  static Widget _powerpointViewer(
+    BuildContext context,
+    DocumentViewerOptions options,
+  ) => PowerPointDocumentViewer(
     file: options.file,
     initialPageNumber: options.initialPageNumber,
     highlights: options.highlights,
