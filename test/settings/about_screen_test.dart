@@ -62,5 +62,11 @@ void main() {
       ),
       findsOneWidget,
     );
+
+    await tester.tap(find.text('All formats in one app'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Supported formats'), findsOneWidget);
+    expect(find.text(DocumentType.pdf.label), findsOneWidget);
   });
 }

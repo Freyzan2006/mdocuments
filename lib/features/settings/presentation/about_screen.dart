@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:reader_documents/core/config/app_brand.dart';
 import 'package:reader_documents/core/ui_kit/ui_kit.dart';
 import 'package:reader_documents/features/documents/data/models/document_file.dart';
+import 'package:reader_documents/features/documents/presentation/actions/document_formats_button.dart';
 import 'package:reader_documents/l10n/app_localizations.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -35,34 +36,33 @@ class AboutScreen extends StatelessWidget {
               _AboutHero(tagline: l10n.aboutTagline, version: version()),
               AppListGroup(
                 children: [
-                  for (final (icon, title, body) in [
-                    (
-                      AppIcons.megaphoneOff,
-                      l10n.aboutNoAdsTitle,
-                      l10n.aboutNoAdsBody,
-                    ),
-                    (
-                      AppIcons.shieldCheck,
-                      l10n.aboutPrivacyTitle,
-                      l10n.aboutPrivacyBody,
-                    ),
-                    (AppIcons.gift, l10n.aboutFreeTitle, l10n.aboutFreeBody),
-                    (
-                      AppIcons.files,
-                      l10n.aboutFormatsTitle,
-                      l10n.aboutFormatsBody(formats),
-                    ),
-                    (
-                      AppIcons.zap,
-                      l10n.aboutPerformanceTitle,
-                      l10n.aboutPerformanceBody,
-                    ),
-                  ])
-                    AppListRow(
-                      title: title,
-                      subtitle: body,
-                      prefix: _FeatureIcon(icon: icon),
-                    ),
+                  AppListRow(
+                    title: l10n.aboutNoAdsTitle,
+                    subtitle: l10n.aboutNoAdsBody,
+                    prefix: const _FeatureIcon(icon: AppIcons.megaphoneOff),
+                  ),
+                  AppListRow(
+                    title: l10n.aboutPrivacyTitle,
+                    subtitle: l10n.aboutPrivacyBody,
+                    prefix: const _FeatureIcon(icon: AppIcons.shieldCheck),
+                  ),
+                  AppListRow(
+                    title: l10n.aboutFreeTitle,
+                    subtitle: l10n.aboutFreeBody,
+                    prefix: const _FeatureIcon(icon: AppIcons.gift),
+                  ),
+                  AppListRow(
+                    title: l10n.aboutFormatsTitle,
+                    subtitle: l10n.aboutFormatsBody(formats),
+                    prefix: const _FeatureIcon(icon: AppIcons.files),
+                    chevron: true,
+                    onTap: () => DocumentFormatsSheet.show(context),
+                  ),
+                  AppListRow(
+                    title: l10n.aboutPerformanceTitle,
+                    subtitle: l10n.aboutPerformanceBody,
+                    prefix: const _FeatureIcon(icon: AppIcons.zap),
+                  ),
                 ],
               ),
             ],
