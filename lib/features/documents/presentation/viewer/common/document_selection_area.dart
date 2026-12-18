@@ -21,10 +21,10 @@ class DocumentSelectionArea extends StatefulWidget {
   final VoidCallback? onBackgroundTap;
 
   @override
-  State<DocumentSelectionArea> createState() => _DocumentSelectionAreaState();
+  State<DocumentSelectionArea> createState() => DocumentSelectionAreaState();
 }
 
-class _DocumentSelectionAreaState extends State<DocumentSelectionArea> {
+class DocumentSelectionAreaState extends State<DocumentSelectionArea> {
   final _selectionArea = GlobalKey<SelectionAreaState>();
   final _controls = AppTextSelectionControls();
   String _text = '';
@@ -35,10 +35,14 @@ class _DocumentSelectionAreaState extends State<DocumentSelectionArea> {
     _allSelected = false;
   }
 
-  void _onBackgroundTap() {
+  void clearSelection() {
     final region = _selectionArea.currentState?.selectableRegion;
     region?.hideToolbar();
     region?.clearSelection();
+  }
+
+  void _onBackgroundTap() {
+    clearSelection();
     widget.onBackgroundTap?.call();
   }
 

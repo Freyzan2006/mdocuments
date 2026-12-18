@@ -29,6 +29,7 @@ class PowerPointDocumentViewer extends DocumentViewer {
 }
 
 class _PowerPointDocumentViewerState extends State<PowerPointDocumentViewer> {
+  final _selectionAreaKey = GlobalKey<DocumentSelectionAreaState>();
   late final OfficeDocumentController _office;
   late final _PowerPointController _controller;
 
@@ -90,6 +91,7 @@ class _PowerPointDocumentViewerState extends State<PowerPointDocumentViewer> {
   @override
   Widget build(BuildContext context) {
     return DocumentSelectionArea(
+      key: _selectionAreaKey,
       buildContextMenu: widget.buildContextMenu,
       child: OfficeDocumentView(
         controller: _office,
@@ -111,7 +113,10 @@ class _PowerPointDocumentViewerState extends State<PowerPointDocumentViewer> {
           isPasswordProtected: error is PasswordRequiredError,
           onBack: () => Navigator.of(context).pop(),
         ),
-        onTap: widget.onBackgroundTap,
+        onTap: () {
+          _selectionAreaKey.currentState?.clearSelection();
+          widget.onBackgroundTap();
+        },
       ),
     );
   }
